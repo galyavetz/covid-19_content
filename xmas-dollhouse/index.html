@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>בית בובות חג המולד</title>
+<meta name="claude:search" content="משחק בית בובות חופשי בעיצוב חג המולד: נכנסים לבתים בשכונה מושלגת, גוררים רהיטים, קישוטים, מתנות וחיות לחדרים ומעצבים דמויות. סגנון צבעוני ושטוח של משחקי עיצוב לילדים, עם שלג יורד ואורות מנצנצים. כל פעם נוספת שכונה חדשה.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#b3122e;--red2:#8e0d24;--pine:#1d5c3f;--pine2:#164a32;--gold:#ffcc4d;--snow:#fff;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--red);color:#fff;font:500 16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,.house:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+
+#top{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--red);min-height:62px;flex-wrap:wrap}
+.ttl{display:flex;flex-direction:column;line-height:1.1}.ttl b{font-size:26px;font-weight:800}.ttl span{font-size:14px;opacity:.85}
+.hoods,.rooms{display:flex;gap:6px;align-items:center;flex:1;overflow-x:auto;scrollbar-width:none}
+.rooms b{font-weight:800;font-size:19px;margin-inline-end:6px;white-space:nowrap}
+.btn{height:46px;min-width:46px;border-radius:23px;border:0;background:#fff;color:var(--red2);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;box-shadow:0 4px 0 rgba(0,0,0,.22);white-space:nowrap}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
+.btn.ico{padding:0}.btn:disabled{opacity:.45}
+.btn.warn{background:var(--gold)}
+.btn.ok{background:var(--pine);color:#fff}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.chip{height:40px;border-radius:20px;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;padding:0 16px;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;flex:none}
+.chip.on{background:#fff;color:var(--red2);border-color:#fff}
+.chip.soon{border-style:dashed;opacity:.7;cursor:default;font-weight:500}
+
+#view{position:relative;overflow:hidden;background:#152a4f}
+#map{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;background:linear-gradient(#152a4f,#3b6a9a 60%,#f2f7fb 60%)}
+#map svg{height:100%;display:block}
+.house{cursor:pointer;transition:transform .2s;transform-box:fill-box;transform-origin:50% 100%}
+.house:hover{transform:translateY(-6px)}
+.lbl{font:800 22px Rubik,sans-serif;fill:#8e0d24}
+.smoke{animation:smoke 3s ease-in infinite;transform-box:fill-box;transform-origin:center}
+@keyframes smoke{to{transform:translate(10px,-50px) scale(2);opacity:0}}
+#room{position:absolute;inset:0;touch-action:none}
+#stage{position:absolute;left:0;top:0;width:1000px;height:600px;transform-origin:0 0;overflow:hidden;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#bg,#layer{position:absolute;inset:0}#bg svg{width:100%;height:100%;display:block}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#app[data-view=map] #room,#app[data-view=room] #map,#app[data-view=map] #tray{display:none}
+#app[data-view=room] #room:not(.out)~#snow{display:none}
+
+.it{position:absolute;pointer-events:none}
+.it .in,.it svg{width:100%;height:100%;display:block}
+.it svg *{pointer-events:visiblePainted}.it svg{cursor:grab}
+.it.sel{outline:3px dashed var(--gold);outline-offset:6px;border-radius:14px}
+.it.drag{filter:drop-shadow(0 16px 10px rgba(0,0,0,.3));z-index:5}.it.drag svg{cursor:grabbing}
+.it.boing .in{animation:boing .45s ease-out;transform-origin:50% 100%}
+@keyframes boing{30%{transform:scale(1.08,.9)}60%{transform:scale(.95,1.07)}100%{transform:none}}
+.tw{animation:tw 1.4s ease-in-out infinite alternate}@keyframes tw{to{opacity:.3}}
+.fl{animation:fl .4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes fl{to{transform:scale(.9,1.1)}}
+.conf{position:absolute;width:12px;height:8px;border-radius:2px;pointer-events:none;animation:conf 1s ease-out forwards}
+@keyframes conf{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+
+#tools{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:4px;background:#fff;border-radius:18px;padding:5px;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:calc(100% - 20px);overflow-x:auto;z-index:20}
+#tools[hidden]{display:none}
+#tools button{border:0;background:none;color:#333;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:52px;height:56px;border-radius:12px;font-size:12px;font-weight:700;justify-content:center;flex:none}
+#tools button:hover{background:#f3eee6}#tools .dang{color:var(--red)}
+.sw{display:block;width:24px;height:24px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #ccc}
+#bin{position:absolute;bottom:14px;left:14px;width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;color:var(--red);opacity:0;transform:scale(.6);transition:.15s;pointer-events:none;z-index:20}
+#bin .ic{width:38px;height:38px}
+#room.dragging #bin{opacity:1;transform:none}#bin.hot{background:var(--red);color:#fff;transform:scale(1.2)!important}
+
+#tray{background:var(--pine);padding:8px 10px 10px;border-top:5px solid var(--pine2)}
+.cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}
+.cats .chip{height:36px}.cats .chip.on{color:var(--pine)}
+.list{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.ti{flex:none;width:88px;height:88px;border:0;border-radius:20px;background:#fff;padding:8px;box-shadow:0 4px 0 var(--pine2);touch-action:pan-x;display:grid;place-items:center}
+.ti svg{width:100%;height:100%;pointer-events:none}
+.ti:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pine2)}
+.ti.new{color:var(--pine);font-size:13px;font-weight:800;align-content:center;gap:2px;background:var(--gold)}.ti.new .ic{width:36px;height:36px}
+
+#maker{position:fixed;inset:0;background:rgba(20,10,10,.6);display:grid;place-items:center;z-index:50;padding:12px}
+#maker[hidden]{display:none}
+.mk{background:#fff;color:#333;border-radius:28px;width:min(960px,100%);max-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);grid-template-rows:minmax(0,1fr) auto;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.pv{background:radial-gradient(circle at 50% 40%,#fff3d6,#ffd6c4);display:grid;place-items:center;padding:20px;grid-row:span 2}
+.pv svg{width:min(100%,260px);height:auto;max-height:60vh}
+.opts{overflow-y:auto;padding:14px 16px}
+.row{margin-bottom:10px}.row b{display:block;font-size:15px;margin-bottom:4px;color:var(--red2)}
+.ch{display:flex;gap:6px;overflow-x:auto;padding:3px}
+.o{flex:none;width:58px;height:58px;border-radius:16px;border:3px solid #eee;background:#faf6f0;padding:2px}
+.o svg{width:100%;height:100%}
+.o.sw{width:44px;height:44px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #ddd}
+.o.on{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
+.act{display:flex;gap:8px;justify-content:flex-end;padding:10px 16px 16px}
+.act .btn{box-shadow:0 4px 0 rgba(0,0,0,.18);border:2px solid #eee}
+
+#turn{display:none}
+@media (orientation:portrait) and (max-width:700px){
+  #turn{display:block;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);padding:6px 14px;border-radius:14px;font-size:13px;white-space:nowrap;pointer-events:none}
+  .mk{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto}.pv{grid-row:auto;padding:8px}.pv svg{max-height:22vh}
+  .ttl b{font-size:21px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app" data-view="map">
+  <header id="top"><div class="ttl"><b>בית בובות חג המולד</b><span>טוען שכונה...</span></div></header>
+  <main id="view">
+    <div id="map"></div>
+    <div id="room"><div id="stage"><div id="bg"></div><div id="layer"></div></div>
+      <div id="tools" hidden></div>
+      <div id="bin" aria-hidden="true"><svg viewBox="0 0 24 24" class="ic"><path d="M4 7 H20 M9 7 V4 H15 V7 M6 7 L7 21 H17 L18 7"/></svg></div>
+      <div id="turn">נוח יותר לשחק כשהמסך לרוחב</div>
+    </div>
+    <canvas id="snow"></canvas>
+  </main>
+  <footer id="tray"></footer>
+</div>
+<div id="maker" hidden></div>
+<script type="module" src="./engine.js"></script>
+</body>
+</html>

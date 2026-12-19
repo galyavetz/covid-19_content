@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff0f7;font-family:Fredoka,sans-serif;display:flex;gap:28px;padding:28px;width:max-content}
+.f{position:relative;width:390px;height:760px;border-radius:34px;overflow:hidden;box-shadow:0 12px 40px rgba(200,80,150,.25);border:6px solid #fff}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.o{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center}
+.name{margin-top:92px;font-size:92px;font-weight:700;color:#ff3fa4;line-height:1;-webkit-text-stroke:3px #fff;paint-order:stroke fill;text-shadow:0 5px 0 #ffb3d9}
+.sub{margin-top:220px;font-size:22px;font-weight:600;color:#7a3a8a;background:rgba(255,255,255,.85);padding:6px 16px;border-radius:20px}
+.pick{display:flex;gap:14px;margin-top:12px}.pick i{width:46px;height:46px;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+.pick i.on{outline:4px solid #ff3fa4}
+.btn{position:absolute;bottom:22px;font-size:28px;font-weight:700;color:#fff;background:#ff3fa4;padding:14px 38px;border-radius:40px;box-shadow:0 6px 0 #c41f7c}
+.hud{position:absolute;top:14px;inset-inline:14px;display:flex;gap:10px;align-items:center}
+.cnt{background:#fff;border-radius:22px;padding:4px 14px;font-size:26px;font-weight:700;color:#e08a00;display:flex;gap:6px;align-items:center}
+.path{flex:1;background:rgba(255,255,255,.9);border-radius:22px;padding:7px 12px;font-size:14px;color:#7a3a8a;font-weight:600}
+.bar{height:12px;background:#ffd6ea;border-radius:8px;margin-top:4px;position:relative}.bar b{position:absolute;inset-inline-start:0;top:0;bottom:0;width:40%;background:#ff3fa4;border-radius:8px}
+.msg{position:absolute;top:150px;font-size:46px;font-weight:700;color:#fff;-webkit-text-stroke:2px #ff3fa4;paint-order:stroke fill;text-shadow:0 4px 0 #ff3fa4;transform:rotate(-4deg)}
+.end{margin-top:40px;font-size:38px;font-weight:700;color:#ff3fa4;-webkit-text-stroke:2px #fff;paint-order:stroke fill;text-align:center;line-height:1.1}
+.end small{display:block;font-size:24px;color:#7a3a8a;-webkit-text-stroke:0}
+.cap{position:absolute;bottom:-1px}
+</style></head><body>
+<div class="f"><canvas id="a"></canvas><div class="o"><div class="name">אמרי</div>
+<div class="sub">בחרי את הצב שלך</div><div class="pick"><i class="on" style="background:#ff8fc8"></i><i style="background:#a98bff"></i><i style="background:#ffb24a"></i><i style="background:#5fd17a"></i></div>
+<div class="btn">יאללה, משחקים!</div></div></div>
+<div class="f"><canvas id="b"></canvas><div class="o"><div class="hud"><div class="cnt"><svg width="26" height="26" viewBox="-12 -12 24 24"><polygon points="0,-11 3,-4 11,-3.5 5,2 7,10 0,6 -7,10 -5,2 -11,-3.5 -3,-4" fill="#ffd84a" stroke="#f0a020" stroke-width="2" stroke-linejoin="round"/></svg>12</div>
+<div class="path">עוד 18 כוכבים עד לארמון של המלכה<div class="bar"><b></b></div></div></div><div class="msg">כל הכבוד!</div></div></div>
+<div class="f"><canvas id="c"></canvas><div class="o"><div class="end">מסיבת תה עם המלכה!<small>אמרי, הגעת לארמון!</small></div><div class="btn">עוד פעם</div></div></div>
+<script src="art.js"></script>
+<script>
+{
+const W=390,H=760,S=1,G=H*.83;
+const fl=[...Array(9)].map((_,i)=>({x:20+i*44+(i*37%17),y:G+18+(i*13%30),s:5+(i%3),col:['#ff8fc8','#fff','#ffd84a','#b79bff'][i%4]}));
+const setup=id=>{const cv=document.getElementById(id),c=cv.getContext('2d');cv.width=W*2;cv.height=H*2;c.scale(2,2);return c};
+// 1 start
+let c=setup('a');
+A.sky(c,W,H,'#7fd0ff','#ffe3f2');A.sun(c,330,620-460,30,1);
+A.cloud(c,70,250,38);A.cloud(c,340,320,30);
+A.land(c,W,H,G,S,0,0,fl);
+A.cloud(c,195,145,125,'#fff');
+[[40,70,16,'gold'],[350,60,14,'pink'],[30,200,12,'blue'],[365,205,17,'gold'],[300,40,10,'blue'],[95,30,11,'pink']].forEach(([x,y,r,k],i)=>A.star(c,x,y,r,i*.3,k,0,r>13));
+A.turtle(c,195,G,46,{color:'#ff8fc8',bow:'#ff3fa4',happy:1,arm:.6});
+A.turtle(c,95,G+6,30,{color:'#a98bff',dir:1});A.turtle(c,300,G+6,30,{color:'#ffb24a',dir:-1});
+// 2 play
+c=setup('b');
+A.sky(c,W,H,'#6cc8ff','#d6f3ff');A.sun(c,60,120,28,2);
+A.cloud(c,300,140,40);A.cloud(c,90,300,30);
+A.land(c,W,H,G,S,1,0,fl);
+A.star(c,215,330,26,.2,'gold',0);[[80,420,'pink'],[330,260,'blue'],[340,470,'gold'],[40,240,'gold']].forEach(([x,y,k],i)=>A.star(c,x,y,22,i,k,0));
+for(const [x,y,s] of [[250,300,9],[180,310,7],[240,370,6],[200,290,5]])A.sparkle(c,x,y,s,'#fff7b0');
+c.direction='ltr';c.font='700 26px Fredoka';c.fillStyle='#fff';c.strokeStyle='#e08a00';c.lineWidth=5;c.strokeText('+1',240,285);c.fillText('+1',240,285);
+c.fillStyle='rgba(0,0,0,.13)';c.beginPath();c.ellipse(205,G+2,30,7,0,0,7);c.fill();
+A.turtle(c,205,G-170,40,{color:'#ff8fc8',bow:'#ff3fa4',arm:1,happy:1,sq:-.3});
+A.turtle(c,110,G,32,{color:'#a98bff',dir:1,leg:1});
+// 3 tea party
+c=setup('c');
+A.sky(c,W,H,'#ffa9cf','#ffe0a8');A.cloud(c,80,190,32,'#fff4fa');A.cloud(c,320,250,26,'#fff4fa');
+A.land(c,W,H,G,S,0,0,[]);
+A.castle(c,195,G-60,230);
+A.tea(c,150,G-20,170);
+A.turtle(c,290,G-10,44,{color:'#b58cff',crown:1,cape:'#ff6fb5',happy:1,cup:1,arm:.5,dir:-1});
+A.turtle(c,50,G+10,34,{color:'#ff8fc8',bow:'#ff3fa4',happy:1,cup:1,arm:.5,dir:1});
+
+A.turtle(c,120,G+30,26,{color:'#a98bff',happy:1,dir:1,arm:1});A.turtle(c,195,G+30,26,{color:'#5fd17a',happy:1,dir:1,arm:1});A.turtle(c,360,G+20,28,{color:'#ffb24a',happy:1,dir:-1,arm:1});
+const cols=['#ff3fa4','#ffd84a','#7fd6ff','#a98bff','#5fd17a'];
+for(let i=0;i<60;i++){c.save();c.translate((i*67)%W,(i*131)%(H*.55)+20);c.rotate(i);c.fillStyle=cols[i%5];c.fillRect(-4,-2,8,4);c.restore()}
+}
+</script></body></html>

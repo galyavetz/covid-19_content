@@ -23,7 +23,7 @@ let uid = 1;
 const nid = () => 'i' + Date.now().toString(36) + (uid++);
 const house = () => hood.houses[hi], room = () => house().rooms[ri];
 const rkey = () => `xd1:${hood.id}:${house().id}:${room().id}`;
-const def = it => it.t === 'char' ? { w: CW, h: CH } : ITEMS[it.t];
+const def = it => it.t === 'char' ? { w: CW * 1.2, h: CH * 1.2 } : ITEMS[it.t];
 const cur = () => items.find(i => i.id === sel);
 
 // ---------- צליל ----------
@@ -247,7 +247,7 @@ function doUndo() { if (!undo.length) return; items = JSON.parse(undo.pop()); se
 function itemHTML(it) {
   const d = def(it); if (!d) return '';
   const inner = it.t === 'char' ? charInner(it.look) : d.svg(d.cs ? d.cs[it.c % d.cs.length] : null);
-  return `<div class="it${sel === it.id ? ' sel' : ''}" data-id="${it.id}"><div class="in"><svg viewBox="0 0 ${d.w} ${d.h}" overflow="visible">${inner}</svg></div></div>`;
+  return `<div class="it${sel === it.id ? ' sel' : ''}" data-id="${it.id}"><div class="in"><svg viewBox="${it.t === 'char' ? `0 0 ${CW} ${CH}` : `0 0 ${d.w} ${d.h}`}" overflow="visible">${inner}</svg></div></div>`;
 }
 function pos(el, it) {
   const d = def(it), w = d.w * it.s, h = d.h * it.s;
@@ -406,7 +406,7 @@ function drawTray() {
 // ---------- בונה דמויות ----------
 const ROWS = [['sk', 'צבע עור', SKIN], ['hs', 'תסרוקת', 'head'], ['hc', 'צבע שיער', HAIRC], ['ey', 'עיניים', 'face'], ['mo', 'פה', 'face'],
   ['of', 'בגדים', 'body'], ['oc', 'צבע בגדים', CLOTH], ['ht', 'כובע', 'head'], ['hk', 'צבע כובע', CLOTH]];
-const VB = { head: '0 -4 120 110', face: '22 36 76 60', body: '0 80 120 120' };
+const VB = { head: '0 -6 120 118', face: '20 50 80 56', body: '0 96 120 104' };
 let mkr = null;
 function openMaker(it) {
   mkr = { it, look: it ? { ...it.look } : randLook() };

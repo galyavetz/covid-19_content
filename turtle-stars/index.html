@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>הצבים של אמרי</title>
-<meta name="claude:search" content="A gentle night-time jumping game for young children: cute upright turquoise turtles hop to catch smiling stars floating in a dark starry sky. There is no way to lose; every ten stars a baby turtle joins, and after thirty stars the turtles reach a pink palace for a tea party with a turtle queen. Hebrew, tap or keyboard controls, cartoon 2D style.">
+<meta name="claude:search" content="A gentle jumping game for young children: cute upright turquoise turtles hop to catch smiling stars in a dark starry sky, then reach a pink palace for a tea party with a turtle queen. A second, slightly faster stage in a pastel candy land has them catch squishy toys among balloons, lollipops and a rainbow. There is no way to lose. Hebrew, tap or keyboard controls, cartoon 2D style.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -34,9 +34,11 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 .msg{position:absolute;top:24%;font-size:clamp(40px,11vw,64px);font-weight:700;color:#fff;-webkit-text-stroke:2px var(--pink);paint-order:stroke fill;text-shadow:0 4px 0 var(--pink);pointer-events:none;opacity:0;white-space:nowrap}
 .msg.go{animation:pop 1.6s ease-out}
 @keyframes pop{0%{opacity:0;transform:scale(.3) rotate(-8deg)}15%{opacity:1;transform:scale(1.15) rotate(-4deg)}25%{transform:scale(1) rotate(-4deg)}80%{opacity:1}100%{opacity:0;transform:translateY(-30px) rotate(-4deg)}}
+.small{margin-top:10px;min-height:44px;font-size:18px;font-weight:600;color:var(--plum);background:rgba(255,255,255,.93);padding:8px 20px;border-radius:22px}
 .hint{position:absolute;bottom:18%;font-size:22px;font-weight:600;color:#fff;background:rgba(255,63,164,.85);padding:8px 20px;border-radius:24px;pointer-events:none;animation:bob 1.2s ease-in-out infinite alternate}
 @keyframes bob{to{transform:translateY(-8px)}}
 .end{margin-top:max(30px,5vh);font-size:clamp(34px,9vw,54px);font-weight:700;color:var(--pink);-webkit-text-stroke:2px #fff;paint-order:stroke fill;text-align:center;line-height:1.1;pointer-events:none;animation:pop2 .8s ease-out}
+.end.s2 small{color:#7a3a8a}
 .end small{display:block;font-size:.6em;color:#ffe27a;-webkit-text-stroke:0;margin-top:6px}
 @keyframes pop2{from{opacity:0;transform:scale(.5)}}
 @media (prefers-reduced-motion:reduce){.hint,.end{animation:none}}
@@ -54,7 +56,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
   </div>
   <div id="play" class="lay hide">
     <div class="hud">
-      <div class="cnt" id="cnt"><svg width="28" height="28" viewBox="-12 -12 24 24" aria-hidden="true"><polygon points="0,-11 3,-4 11,-3.5 5,2 7,10 0,6 -7,10 -5,2 -11,-3.5 -3,-4" fill="#ffd84a" stroke="#f0a020" stroke-width="2" stroke-linejoin="round"/></svg><span id="num">0</span></div>
+      <div class="cnt" id="cnt"><svg id="icSq" class="hide" width="28" height="28" viewBox="-12 -12 24 24" aria-hidden="true"><ellipse cy="1" rx="10.5" ry="9" fill="#ffc2dd" stroke="#e98ab5" stroke-width="2"/><circle cx="-3.5" r="1.5" fill="#2a2140"/><circle cx="3.5" r="1.5" fill="#2a2140"/><path d="M-2 3.2q1 1.4 2 0q1 1.4 2 0" stroke="#2a2140" stroke-width="1.2" fill="none"/></svg><svg id="icSt" width="28" height="28" viewBox="-12 -12 24 24" aria-hidden="true"><polygon points="0,-11 3,-4 11,-3.5 5,2 7,10 0,6 -7,10 -5,2 -11,-3.5 -3,-4" fill="#ffd84a" stroke="#f0a020" stroke-width="2" stroke-linejoin="round"/></svg><span id="num">0</span></div>
       <div class="path"><span id="left">עוד 30 כוכבים עד לארמון</span><div class="bar"><b id="fill"></b></div></div>
       <button class="mute" id="mute" aria-label="צליל"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7a3a8a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#7a3a8a"/><path id="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path id="x" d="M16 9l6 6M22 9l-6 6" class="hide"/></svg></button>
     </div>
@@ -62,8 +64,9 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
   </div>
   <div class="msg" id="msg"></div>
   <div id="party" class="lay hide">
-    <div class="end">מסיבת תה עם המלכה!<small>אמרי, הגעת לארמון!</small></div>
-    <button class="btn" id="again" style="position:static;margin-top:14px">עוד פעם</button>
+    <div class="end" id="endT"></div>
+    <button class="btn" id="next" style="position:static;margin-top:14px">לשלב הבא!</button>
+    <button class="small" id="again">עוד פעם</button>
   </div>
 </div>
 <script src="art.js"></script>
@@ -79,7 +82,11 @@ const KINDS = ['gold', 'gold', 'pink', 'blue'];
 let W, H, S, G, dpr, flowers = [], clouds = [];
 let phase = 'start', score = 0, color = COLORS[0];
 let turtles = [], stars = [], parts = [], T = 0, lastCatch = 0, spawnT = 0, rainbowT = 14, praiseAt = 3;
-let party = null, muted = false, jumped = false;
+let party = null, muted = false, jumped = false, stage = 1, balloons = [];
+const CFG = { 1: { v: [60, 60], amp: 28, mag: 3.2, help: 4, life: 12 }, 2: { v: [95, 85], amp: 45, mag: 2.3, help: 7, life: 8 } };
+const cfg = () => CFG[stage];
+const pickKind = i => stage === 2 ? A.SQK[i ?? (Math.random() * A.SQK.length | 0)] : KINDS[(i ?? (Math.random() * 4 | 0)) % 4];
+let deco = [];
 const keys = {};
 
 function resize() {
@@ -88,6 +95,8 @@ function resize() {
   S = Math.max(.6, Math.min(1.5, Math.min(H / 760, W / 400)));
   G = H * .83;
   flowers = [...Array(Math.ceil(W / 45))].map((_, i) => ({ x: 15 + i * 45 + (i * 37 % 17), y: G + 16 * S + (i * 13 % 30) * S, s: 5 + (i % 3), col: ['#ff8fc8', '#fff', '#ffd84a', '#b79bff'][i % 4] }));
+  deco = [...Array(Math.ceil(W / 110))].map((_, i) => ({ t: i % 2 ? 'c' : 'l', x: 30 + i * 110 + (i * 29 % 40), y: G - 14 * S - (i * 13 % 10) * S, h: 46 + (i * 17 % 20), col: ['#ff8fc8', '#a98bff', '#ffb24a', '#6cc3ff'][i % 4] }));
+  if (!balloons.length) balloons = [...Array(7)].map((_, i) => ({ x: Math.random() * W, y: Math.random() * H, r: 14 + (i % 3) * 4, v: 14 + (i % 4) * 6, col: ['#ff6b8b', '#ffe066', '#7fd6ff', '#b38cff', '#7ee08a'][i % 5] }));
   if (!clouds.length) clouds = [...Array(4)].map((_, i) => ({ x: Math.random() * W, y: (.12 + i * .1) * H, s: 28 + i * 7, v: 6 + i * 3 }));
   for (const t of turtles) { t.r = t.k * S; t.gy = t.gy0 * S + G; t.y = Math.min(t.y, t.gy); t.x = Math.min(t.x, W - t.r); }
 }
@@ -154,12 +163,12 @@ function drawTurtle(t) {
 
 // ---------- stars ----------
 function spawnFly() {
-  const left = Math.random() < .5, R = (20 + Math.random() * 6) * S;
+  const left = Math.random() < .5, R = (stage === 2 ? 19 + Math.random() * 5 : 20 + Math.random() * 6) * S, C = cfg();
   const top = Math.max(110 * S, G - 470 * S), low = G - 150 * S;
-  stars.push({ mode: 'fly', x: left ? -40 : W + 40, vx: (left ? 1 : -1) * (60 + Math.random() * 60) * S, by: low - Math.random() * (low - top), amp: (12 + Math.random() * 28) * S, f: 1 + Math.random() * 1.5, ph: Math.random() * 6, R, kind: KINDS[Math.random() * 4 | 0], rot: 0, y: 0 });
+  stars.push({ mode: 'fly', x: left ? -40 : W + 40, vx: (left ? 1 : -1) * (C.v[0] + Math.random() * C.v[1]) * S, by: low - Math.random() * (low - top), amp: (12 + Math.random() * C.amp) * S, f: 1 + Math.random() * 1.5, ph: Math.random() * 6, R, kind: pickKind(), sq: stage === 2, rot: 0, y: 0 });
 }
-function spawnHover(x, hy, kind = 'gold', life = 12) {
-  stars.push({ mode: 'hover', x, y: -30, hx: x, hy, life, ph: Math.random() * 6, R: 24 * S, kind, rot: 0 });
+function spawnHover(x, hy, kind, life = cfg().life) {
+  stars.push({ mode: 'hover', x, y: -30, hx: x, hy, life, ph: Math.random() * 6, R: 24 * S, kind: kind ?? pickKind(), sq: stage === 2, rot: 0 });
 }
 function spawnRainbow() {
   const left = Math.random() < .5;
@@ -177,7 +186,7 @@ function stepStars(dt) {
     for (const t of turtles) {
       const cx = t.x, cy = t.y - 1.4 * t.r, dx = cx - s.x, dy = cy - s.y, d = Math.hypot(dx, dy);
       if (d < 1.5 * t.r + s.R) { catchStar(s, t); break; }
-      if (d < 3.2 * t.r && s.mode !== 'away') { const m = 300 * S * dt / d; s.x += dx * m; s.y += dy * m; if (s.by !== undefined) s.by += dy * m; }
+      if (d < cfg().mag * t.r && s.mode !== 'away') { const m = 300 * S * dt / d; s.x += dx * m; s.y += dy * m; if (s.by !== undefined) s.by += dy * m; }
     }
   }
   stars = stars.filter(s => !s.dead);
@@ -185,9 +194,10 @@ function stepStars(dt) {
 function catchStar(s, t) {
   s.dead = 1; lastCatch = T; t.happy = .8; score++;
   for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28, v = (90 + Math.random() * 120) * S; parts.push({ type: 'sp', x: s.x, y: s.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .7, max: .7, s: (5 + Math.random() * 5) * S, col: i % 2 ? '#fff7b0' : '#ffd84a' }); }
+  if (s.sq) { parts.push({ type: 'pop', x: s.x, y: s.y, R: s.R, kind: s.kind, vx: 0, vy: 0, life: .35, max: .35 }); sfx.squish(); }
   parts.push({ type: 'tx', x: s.x, y: s.y - 20 * S, vx: 0, vy: -60 * S, life: 1, max: 1, txt: '+1' });
   sfx.ding(score);
-  if (s.kind === 'rainbow') for (let i = 0; i < 4; i++) spawnHover(Math.max(40, Math.min(W - 40, turtles[0].x + (i - 1.5) * 90 * S)), G - (170 + (i % 2) * 60) * S, KINDS[i], 10);
+  if (s.kind === 'rainbow') for (let i = 0; i < 4; i++) spawnHover(Math.max(40, Math.min(W - 40, turtles[0].x + (i - 1.5) * 90 * S)), G - (170 + (i % 2) * 60) * S, pickKind(i), 10);
   const cn = $('cnt'); cn.classList.add('bump'); setTimeout(() => cn.classList.remove('bump'), 150);
   updateHud();
   if (score >= GOAL) { startParty(); return; }
@@ -197,7 +207,9 @@ function catchStar(s, t) {
 function updateHud() {
   $('num').textContent = score;
   const left = GOAL - score;
-  $('left').textContent = left > 0 ? (left === 1 ? 'עוד כוכב אחד עד לארמון!' : `עוד ${left} כוכבים עד לארמון`) : 'הגעת לארמון!';
+  const [one, many, to] = stage === 2 ? ['סקוויש אחד', 'סקווישים', 'למסיבה'] : ['כוכב אחד', 'כוכבים', 'לארמון'];
+  $('left').textContent = left > 0 ? (left === 1 ? `עוד ${one} ${to}!` : `עוד ${left} ${many} ${to}`) : 'הגעת!';
+  $('icSq').classList.toggle('hide', stage !== 2); $('icSt').classList.toggle('hide', stage === 2);
   $('fill').style.width = Math.min(100, score / GOAL * 100) + '%';
 }
 function say(txt) { const m = $('msg'); m.textContent = txt; m.classList.remove('go'); void m.offsetWidth; m.classList.add('go'); }
@@ -217,6 +229,7 @@ function drawParts() {
   for (const p of parts) {
     const a = Math.min(1, p.life / p.max * 2); c.globalAlpha = a;
     if (p.type === 'sp') A.sparkle(c, p.x, p.y, p.s, p.col);
+    else if (p.type === 'pop') A.squishy(c, p.x, p.y, p.R, p.kind, T, 1 - p.life / p.max, false);
     else if (p.type === 'cf') { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.col; c.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); c.restore(); }
     else { c.direction = 'ltr'; c.textAlign = 'center'; c.font = `700 ${28 * S}px Fredoka, sans-serif`; c.lineWidth = 5 * S; c.strokeStyle = '#e08a00'; c.fillStyle = '#fff'; c.strokeText(p.txt, p.x, p.y); c.fillText(p.txt, p.x, p.y); }
   }
@@ -229,7 +242,10 @@ function startParty(instant) {
   friendsFor(GOAL);
   const cx = W / 2;
   party = { t: instant ? 9 : 0, cx };
-  say('הגעת לארמון!'); sfx.fanfare(); confetti(80);
+  say(stage === 2 ? 'ניצחת!' : 'הגעת לארמון!'); sfx.fanfare(); confetti(80);
+  $('endT').innerHTML = stage === 2 ? 'אמרי, ניצחת!<small>מסיבת סקווישים בארמון של המלכה</small>' : 'מסיבת תה עם המלכה!<small>אמרי, הגעת לארמון!</small>';
+  $('next').classList.toggle('hide', stage === 2); $('endT').classList.toggle('s2', stage === 2);
+  $('again').textContent = stage === 2 ? 'משחקים מההתחלה' : 'עוד פעם';
   for (const s of stars) s.mode = 'away';
   const spots = [[-150, 10], [-105, 58], [15, 58]];
   turtles.forEach((t, i) => { const [ox, oy] = spots[i] || [0, 30]; t.tx = cx + ox * S; t.gy0 = (G + oy * S - G) / S; t.gy = G + oy * S; t.cup = i === 0; });
@@ -257,6 +273,7 @@ function drawParty(dt) {
     }
   }
   A.castle(c, cx, castleY, 230 * S);
+  A.banner(c, cx, castleY - 230 * S * .7, Math.min(W * .7, 250 * S), 'אמרי', S);
   // queen and table appear after the palace rises
   const q = turtles.find(t => t.queen);
   q.hidden = party.t < 1.6;
@@ -264,6 +281,8 @@ function drawParty(dt) {
     const k = Math.min(1, (party.t - 1.8) / .4);
     c.save(); c.translate(cx - 45 * S, G - 20 * S); c.scale(k, k); A.tea(c, 0, 0, 170 * S); c.restore();
   }
+  if (stage === 2 && party.t > 2) [[-178, 92, 'straw'], [178, 96, 'cat'], [-45, 112, 'donut'], [75, 110, 'cloud'], [-135, -170, 'bun'], [140, -190, 'bun']]
+    .forEach(([ox, oy, k], i) => A.squishy(c, cx + ox * S, G + oy * S - Math.abs(Math.sin(T * 3 + i)) * 10 * S, 20 * S, k, T));
   if (party.t > 3 && Math.random() < dt * .6) confetti(20);
   // happy hops
   turtles.forEach((t, i) => { if (party.t > 2.5 && t.y >= t.gy && Math.random() < dt * .5) { t.vy = -500 * S; t.sq = -.3; } t.armUp = t.cup ? .5 : 1; });
@@ -283,11 +302,20 @@ const NOTES = [523, 587, 659, 784, 880, 1047, 1175, 1319];
 const sfx = {
   jump: n => tone(260 + n * 90, 0, .18, 'sine', .08, 520 + n * 140),
   ding: n => { const f = NOTES[n % 8]; tone(f, 0, .25, 'triangle', .14); tone(f * 1.5, .06, .3, 'sine', .08); },
+  squish: () => tone(420, 0, .16, 'sine', .12, 180),
   fanfare: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * .12, .3, 'triangle', .13)),
 };
 
 // ---------- background ----------
 function drawWorld(dt) {
+  if (stage === 2) {
+    A.sky(c, W, H, '#8a6cff', '#ffb8dc');
+    A.twinkles(c, W, H, Math.round(W * H / 14000), T);
+    for (const b of balloons) { b.y -= b.v * S * dt; if (b.y < -80) { b.y = H * .8; b.x = Math.random() * W; } A.balloon(c, b.x, b.y, b.r * S, b.col, T); }
+    for (const k of clouds) { k.x += k.v * dt; if (k.x > W + 120) k.x = -120; A.cloud(c, k.x, k.y, k.s * S, '#ffe0f2', 'rgba(230,140,200,.5)'); }
+    A.candyLand(c, W, H, G, S, T, deco);
+    return;
+  }
   A.sky(c, W, H, '#0d1440', phase === 'party' ? '#4a2a72' : '#3b2a6e');
   A.twinkles(c, W, H, Math.round(W * H / 5000), T);
   A.moon(c, W > 600 ? W * .85 : W * .8, H * .2, 26 * S);
@@ -314,7 +342,7 @@ function frame(now) {
   if (phase === 'play') {
     if ((spawnT -= dt) < 0 && stars.length < 9) { spawnFly(); spawnT = 1 + Math.random() * .6; }
     if ((rainbowT -= dt) < 0) { spawnRainbow(); rainbowT = 18 + Math.random() * 6; }
-    if (T - lastCatch > 4 && !stars.some(s => s.mode === 'hover')) {
+    if (T - lastCatch > cfg().help && !stars.some(s => s.mode === 'hover')) {
       const L = turtles[0]; spawnHover(Math.max(50 * S, Math.min(W - 50 * S, L.x + (Math.random() - .5) * 160 * S)), G - 200 * S);
     }
   } else if (phase === 'start') {
@@ -326,7 +354,7 @@ function frame(now) {
   drawWorld(dt);
   if (phase === 'party') drawParty(dt);
   if (phase === 'start') drawTitle();
-  for (const s of stars) A.star(c, s.x, s.y, s.R, s.rot, s.kind, T);
+  for (const s of stars) s.sq ? A.squishy(c, s.x, s.y, s.R, s.kind, T) : A.star(c, s.x, s.y, s.R, s.rot, s.kind, T);
   turtles.filter(t => !t.hidden).sort((a, b) => a.gy - b.gy).forEach(drawTurtle);
   drawParts();
   requestAnimationFrame(frame);
@@ -339,6 +367,7 @@ function startPlay(n = 0) {
   turtles = [mkTurtle(color, 40, W / 2, { lead: 1, bow: '#ff3fa4' })];
   friendsFor(score);
   turtles.slice(1).forEach((t, i) => t.x = W / 2 - (i + 1) * 64 * S);
+  $('hint').textContent = stage === 2 ? 'תפסי את הסקווישים!' : 'נגעי במסך כדי לקפוץ!';
   $('hint').classList.toggle('hide', jumped);
   updateHud(); show('play');
 }
@@ -350,7 +379,8 @@ $('pick').addEventListener('click', e => {
   setupStart(); const L = turtles[0]; L.vy = -600 * S; L.sq = -.4; sfx.ding(4);
 });
 $('go').addEventListener('click', () => { audio(); startPlay(0); });
-$('again').addEventListener('click', () => { audio(); startPlay(0); });
+$('again').addEventListener('click', () => { audio(); stage = 1; startPlay(0); });
+$('next').addEventListener('click', () => { audio(); stage = 2; startPlay(0); say('ארץ הסקווישים!'); sfx.fanfare(); confetti(30); });
 $('mute').addEventListener('click', e => { e.stopPropagation(); muted = !muted; $('wave').classList.toggle('hide', muted); $('x').classList.toggle('hide', !muted); });
 cv.addEventListener('pointerdown', e => {
   if (phase !== 'play') return;
@@ -369,10 +399,11 @@ addEventListener('resize', resize);
 
 // keep progress if the page is reloaded with a new version
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({ phase, score, color }));
+hot?.snapshot?.(() => ({ phase, score, color, stage }));
 function boot(d = {}) {
   resize();
   if (COLORS.includes(d.color)) color = d.color;
+  if (d.stage === 2) stage = 2;
   for (const x of $('pick').children) x.setAttribute('aria-pressed', x.dataset.c === color);
   if (d.phase === 'play') startPlay(d.score | 0);
   else if (d.phase === 'party') { startPlay(GOAL - 1); score = GOAL; updateHud(); startParty(true); }

@@ -3,7 +3,7 @@ import { charInner, charSVG, randLook, SKIN, HAIRC, CLOTH, N, CW, CH } from './c
 
 // רשימת השכונות. שכונה חדשה = קובץ חדש בתיקיית hoods ושורה כאן.
 const HOODS = [
-  { id: 'snow', file: './hoods/snow-village.js', name: 'כפר השלג' },
+  { id: 'snow', file: './hoods/snow-village.js', name: 'כפר השלג', icon: 'snowman' },
 ];
 
 const W = 1000, H = 600, FLOOR = 430;
@@ -61,7 +61,9 @@ const IC = {
   dice: '<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.3"/><circle cx="15" cy="15" r="1.3"/><circle cx="15" cy="9" r="1.3"/><circle cx="9" cy="15" r="1.3"/>',
   plus: '<path d="M12 5 V19 M5 12 H19"/>',
   ok: '<path d="M5 12 L10 17 L19 7"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11 V8 A4 4 0 0 1 16 8 V11"/>',
 };
+const pic = (t, c = 0) => { const d = ITEMS[t] || ITEMS.gift; return `<svg viewBox="0 0 ${d.w} ${d.h}" class="pic" aria-hidden="true">${d.svg(d.cs ? d.cs[c % d.cs.length] : null)}</svg>`; };
 const ic = n => `<svg viewBox="0 0 24 24" class="ic" aria-hidden="true">${IC[n]}</svg>`;
 
 // ---------- ציור רקעים ----------
@@ -148,13 +150,12 @@ function pebbleRing() {
 // ---------- מפת השכונה ----------
 function houseSVG(h, i, cx) {
   const G = 470;
-  const lab = `<rect x="${cx - 95}" y="${G + 26}" width="190" height="44" rx="22" fill="#fff"/><text x="${cx}" y="${G + 55}" text-anchor="middle" class="lbl">${h.name}</text>`;
   if (h.style === 'square') {
-    return `<g class="house" data-i="${i}" tabindex="0" role="button" aria-label="${h.name}">
+    return `<g class="house" style="animation-delay:${i * .4}s" data-i="${i}" tabindex="0" role="button" aria-label="${h.name}">
 <ellipse cx="${cx}" cy="${G}" rx="140" ry="22" fill="#dde9f3"/>
 <g transform="translate(${cx - 105 * 1.1} ${G - 310 * 1.1}) scale(1.1)">${ITEMS.tree.svg('#6f9a6c')}</g>
 <g transform="translate(${cx + 70} ${G - 120}) scale(.65)">${ITEMS.snowman.svg('#c8553d')}</g>
-<g transform="translate(${cx - 140} ${G - 60}) scale(.6)">${ITEMS.gift.svg('#6e9cc0')}</g>${lab}</g>`;
+<g transform="translate(${cx - 140} ${G - 60}) scale(.6)">${ITEMS.gift.svg('#6e9cc0')}</g></g>`;
   }
   const w = { ginger: 230, tall: 190, workshop: 270 }[h.style], bh = { ginger: 170, tall: 250, workshop: 160 }[h.style];
   const x0 = cx - w / 2, y0 = G - bh, rh = h.style === 'workshop' ? 80 : 110;
@@ -173,7 +174,7 @@ function houseSVG(h, i, cx) {
 <g transform="translate(${x0 - 44} ${G - 125})">${ITEMS.candycane.svg('#c8553d')}</g>` : '';
   const sign = h.style === 'workshop' ? `<rect x="${cx - 60}" y="${y0 - 30}" width="120" height="34" rx="8" fill="#e9bf5a"/><g transform="translate(${cx - 15} ${y0 - 28}) scale(.33)">${ITEMS.gift.svg('#c8553d')}</g>` : '';
   const doorW = h.style === 'workshop' ? 90 : 56;
-  return `<g class="house" data-i="${i}" tabindex="0" role="button" aria-label="${h.name}">
+  return `<g class="house" style="animation-delay:${i * .4}s" data-i="${i}" tabindex="0" role="button" aria-label="${h.name}">
 <rect x="${cx + w / 4}" y="${y0 - rh + 10}" width="30" height="${rh}" fill="${sh(h.body, -.3)}"/><rect x="${cx + w / 4 - 4}" y="${y0 - rh + 4}" width="38" height="14" rx="4" fill="#fff"/>
 <circle cx="${cx + w / 4 + 16}" cy="${y0 - rh - 16}" r="12" fill="#fff" opacity=".5" class="smoke"/>
 <rect x="${x0}" y="${y0}" width="${w}" height="${bh}" fill="${h.body}"/>
@@ -182,13 +183,14 @@ function houseSVG(h, i, cx) {
 ${icing}${win}${lights}${sign}
 <rect x="${cx - doorW / 2}" y="${G - 90}" width="${doorW}" height="90" rx="${doorW / 2}" ry="22" fill="${sh(h.body, -.45)}"/>
 <circle cx="${cx}" cy="${G - 64}" r="14" fill="none" stroke="#6f9a6c" stroke-width="7"/><circle cx="${cx}" cy="${G - 52}" r="4" fill="#c8553d"/>
-<rect x="${cx - doorW / 2 - 10}" y="${G - 4}" width="${doorW + 20}" height="10" rx="4" fill="#fff"/>${lab}</g>`;
+<rect x="${cx - doorW / 2 - 10}" y="${G - 4}" width="${doorW + 20}" height="10" rx="4" fill="#fff"/></g>`;
 }
 function drawMap() {
   const n = hood.houses.length, MW = n * 330 + 140;
   let s = skyScene(hood.sky, MW) + pines(Array.from({ length: n + 1 }, (_, i) => 70 + i * 330), 450, .8);
   s += `<rect y="455" width="${MW}" height="${H}" fill="#f7f3ee" class="nl"/><rect y="530" width="${MW}" height="70" fill="#ece3d8" class="nl"/>`;
   hood.houses.forEach((h, i) => s += houseSVG(h, i, MW - 235 - i * 330));
+  hood.looks.slice(0, n).forEach((L, i) => s += `<g transform="translate(${MW - 400 - i * 330} 405) scale(.78)" pointer-events="none">${charInner(L)}</g>`);
   mapEl.innerHTML = `<svg id="mapsvg" viewBox="0 0 ${MW} ${H}" preserveAspectRatio="xMidYMax meet">${s}</svg>`;
   mapEl.dataset.mw = MW;
   fitMap();
@@ -208,13 +210,12 @@ function fitMap() {
 function drawTop() {
   const snd = `<button class="btn ico" id="bSnd" aria-label="${muted ? 'הפעלת צלילים' : 'השתקה'}">${ic(muted ? 'mute' : 'sound')}</button>`;
   if (view === 'map') {
-    top.innerHTML = `<div class="ttl"><b>${hood.name}</b><span>בחרו בית להיכנס אליו</span></div>
-<div class="hoods">${HOODS.map(h => `<button class="chip${h.id === hood.id ? ' on' : ''}" data-h="${h.id}">${h.name}</button>`).join('')}<span class="chip soon" title="שכונה חדשה תתווסף בקרוב">שכונה חדשה בקרוב</span></div>${snd}`;
+    top.innerHTML = `<div class="hoods">${HOODS.map(h => `<button class="pc${h.id === hood.id ? ' on' : ''}" data-h="${h.id}" aria-label="${h.name}">${pic(h.icon)}</button>`).join('')}<span class="pc soon" aria-label="שכונה חדשה בקרוב">${ic('lock')}</span></div>${snd}`;
     top.querySelectorAll('[data-h]').forEach(b => b.onclick = () => loadHood(b.dataset.h));
   } else {
     const h = house();
-    top.innerHTML = `<button class="btn" id="bHome">${ic('home')}<span>לשכונה</span></button>
-<div class="rooms"><b>${h.name}</b>${h.rooms.length > 1 ? h.rooms.map((r, i) => `<button class="chip${i === ri ? ' on' : ''}" data-r="${i}">${r.name}</button>`).join('') : ''}</div>
+    top.innerHTML = `<button class="btn ico" id="bHome" aria-label="לשכונה">${ic('home')}</button>
+<div class="rooms">${h.rooms.length > 1 ? h.rooms.map((r, i) => `<button class="pc${i === ri ? ' on' : ''}" data-r="${i}" aria-label="${r.name}">${pic(r.icon || 'gift')}</button>`).join('') : ''}</div>
 <button class="btn ico" id="bUndo" aria-label="ביטול פעולה" ${undo.length ? '' : 'disabled'}>${ic('undo')}</button>
 <button class="btn ico" id="bReset" aria-label="סידור החדר מחדש">${ic('reset')}</button>${snd}`;
     $('#bHome').onclick = () => showMap();
@@ -222,7 +223,7 @@ function drawTop() {
     $('#bUndo').onclick = doUndo;
     const rs = $('#bReset');
     rs.onclick = () => {
-      if (!rs.classList.contains('warn')) { rs.classList.add('warn'); rs.innerHTML = ic('reset') + '<span>לחצו שוב לאיפוס</span>'; setTimeout(() => rs.isConnected && drawTop(), 2500); return; }
+      if (!rs.classList.contains('warn')) { rs.classList.add('warn'); thud(); setTimeout(() => rs.isConnected && drawTop(), 2500); return; }
       pushUndo(); items = startItems(room()); sel = null; save(); drawRoom(); thud();
     };
   }
@@ -289,7 +290,7 @@ function drawTools() {
   b.push(['big', 'הגדלה'], ['small', 'הקטנה'], ['flip', 'היפוך'], ['back', 'אחורה'], ['dup', 'שכפול'], ['del', 'מחיקה']);
   tb.innerHTML = b.map(([a, l]) => {
     const icon = a === 'color' ? `<i class="sw" style="background:${d.cs[(it.c + 1) % d.cs.length]}"></i>` : ic({ open: 'gift' }[a] || a);
-    return `<button data-a="${a}" class="${a === 'del' ? 'dang' : ''}">${icon}<span>${l}</span></button>`;
+    return `<button data-a="${a}" class="${a === 'del' ? 'dang' : ''}" aria-label="${l}" title="${l}">${icon}</button>`;
   }).join('');
   tb.hidden = false;
 }
@@ -388,9 +389,10 @@ function newFromTray(b, x, y) {
 }
 function drawTray() {
   const list = cat === 'people'
-    ? `<button class="ti new" data-new="1">${ic('plus')}<span>דמות חדשה</span></button>` + hood.looks.map((L, i) => `<button class="ti" data-look="${i}" aria-label="דמות">${charSVG(L, '0 0 120 200')}</button>`).join('')
+    ? `<button class="ti new" data-new="1" aria-label="דמות חדשה">${ic('plus')}</button>` + hood.looks.map((L, i) => `<button class="ti" data-look="${i}" aria-label="דמות">${charSVG(L, '0 0 120 200')}</button>`).join('')
     : Object.entries(ITEMS).filter(([, d]) => d.cat === cat).map(([t, d]) => `<button class="ti" data-t="${t}" aria-label="${d.n}" title="${d.n}"><svg viewBox="0 0 ${d.w} ${d.h}">${d.svg(d.cs ? d.cs[0] : null)}</svg></button>`).join('');
-  tray.innerHTML = `<div class="cats">${CATS.map(([c, n]) => `<button class="chip${c === cat ? ' on' : ''}" data-c="${c}">${n}</button>`).join('')}</div><div class="list">${list}</div>`;
+  const CI = { xmas: pic('tree'), home: pic('armchair'), food: pic('cocoa'), fun: pic('teddy'), people: charSVG(hood.looks[0], '8 6 104 104') };
+  tray.innerHTML = `<div class="cats">${CATS.map(([c, n]) => `<button class="pc${c === cat ? ' on' : ''}" data-c="${c}" aria-label="${n}">${CI[c]}</button>`).join('')}</div><div class="list">${list}</div>`;
   tray.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cat = b.dataset.c; store.set('xd1:cat', cat); drawTray(); });
   tray.querySelectorAll('.ti').forEach(b => {
     b.addEventListener('pointerdown', e => { if (!b.dataset.new) tdrag = { b, sx: e.clientX, sy: e.clientY, snap: JSON.stringify(items) }; });
@@ -416,11 +418,11 @@ function drawMaker() {
   const L = mkr.look;
   maker.innerHTML = `<div class="mk">
 <div class="pv">${charSVG(L)}</div>
-<div class="opts">${ROWS.map(([key, name, kind]) => `<div class="row"><b>${name}</b><div class="ch">${Array.from({ length: N[key] }, (_, i) =>
+<div class="opts">${ROWS.map(([key, name, kind]) => `<div class="row" aria-label="${name}"><div class="ch">${Array.from({ length: N[key] }, (_, i) =>
     Array.isArray(kind)
       ? `<button class="o sw${L[key] === i ? ' on' : ''}" data-k="${key}" data-v="${i}" style="background:${kind[i]}" aria-label="${name} ${i + 1}"></button>`
       : `<button class="o${L[key] === i ? ' on' : ''}" data-k="${key}" data-v="${i}" aria-label="${name} ${i + 1}">${charSVG({ ...L, [key]: i, ...(key === "hs" || key === "hc" ? { ht: 0 } : {}) }, VB[kind])}</button>`).join('')}</div></div>`).join('')}</div>
-<div class="act"><button class="btn" id="mRand">${ic('dice')}<span>הפתעה</span></button><button class="btn ok" id="mOk">${ic('ok')}<span>סיום</span></button></div></div>`;
+<div class="act"><button class="btn big" id="mRand" aria-label="הפתעה">${ic('dice')}</button><button class="btn big ok" id="mOk" aria-label="סיום">${ic('ok')}</button></div></div>`;
   maker.querySelectorAll('.o').forEach(b => b.onclick = () => { mkr.look[b.dataset.k] = +b.dataset.v; const sc = maker.querySelector('.opts').scrollTop; drawMaker(); maker.querySelector('.opts').scrollTop = sc; plink(); });
   $('#mRand').onclick = () => { mkr.look = randLook(); drawMaker(); jingle(); };
   $('#mOk').onclick = closeMaker;

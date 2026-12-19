@@ -48,7 +48,7 @@ function hat(L, hk) {
   return [
     '',
     `<path d="M18 40 Q34 -6 90 4 Q114 10 112 34 L100 40Z" fill="${red}"/><rect x="10" y="30" width="100" height="17" rx="8.5" fill="#fff"/><circle cx="112" cy="34" r="9" fill="#fff"/>`,
-    `<path d="M18 40 Q50 -14 116 0 Q86 10 102 40Z" fill="${hk}"/><rect x="12" y="32" width="96" height="13" rx="6.5" fill="${sh(hk, -.22)}"/><circle cx="115" cy="2" r="6" fill="#e9bf5a"/>`,
+    `<g transform="rotate(-14 34 22)"><path d="M34 22 L10 8 Q2 22 10 36Z M34 22 L58 8 Q66 22 58 36Z" fill="${red}"/><path d="M30 26 L22 44 L30 40 L34 46 L36 28Z" fill="${sh(red, -.1)}"/><circle cx="34" cy="22" r="7" fill="${sh(red, -.18)}"/></g>`,
     `<path d="M12 46 Q12 2 60 2 Q108 2 108 46Z" fill="${hk}"/><path d="M36 10 V40 M60 4 V40 M84 10 V40" stroke="${sh(hk, -.18)}" stroke-width="3"/><rect x="8" y="36" width="104" height="17" rx="8" fill="${sh(hk, .3)}"/><circle cx="60" cy="4" r="11" fill="#fff"/>`,
     `<g stroke="#8a5a44" stroke-width="7" stroke-linecap="round" fill="none"><path d="M36 28 L26 4 M30 16 L14 12"/><path d="M84 28 L94 4 M90 16 L106 12"/></g><path d="M14 58 Q60 2 106 58" stroke="${hk}" stroke-width="6" fill="none"/>`,
     `<path d="M14 66 Q14 10 60 10 Q106 10 106 66" stroke="${sh(hk, -.2)}" stroke-width="7" fill="none"/><circle cx="12" cy="72" r="15" fill="${hk}"/><circle cx="108" cy="72" r="15" fill="${hk}"/><circle cx="12" cy="72" r="7" fill="${sh(hk, .35)}"/><circle cx="108" cy="72" r="7" fill="${sh(hk, .35)}"/>`,
@@ -61,8 +61,8 @@ function outfit(L, oc) {
   const base = `<path d="${TORSO}" fill="${oc}"/>`;
   switch (L.of) {
     case 0: return base + `<path d="M28 126 l6 -6 l6 6 l6 -6 l6 6 l6 -6 l6 6 l6 -6 l6 6 l6 -6 l6 6 l6 -6 l6 6" stroke="${lt}" stroke-width="3.5" fill="none" stroke-linejoin="round"/><circle cx="60" cy="140" r="3" fill="${lt}"/><path d="M48 106 Q60 116 72 106" fill="${dk}"/>`;
-    case 1: return `<path d="M38 106 H82 Q90 106 92 116 L100 160 L90 152 L80 162 L70 152 L60 162 L50 152 L40 162 L30 152 L20 160 L28 116 Q30 106 38 106Z" fill="${oc}"/><path d="M40 106 L50 118 L60 106 L70 118 L80 106Z" fill="${dk}"/><rect x="27" y="132" width="66" height="8" fill="#4a3f3a"/><rect x="53" y="130" width="14" height="12" rx="2" fill="none" stroke="#e9bf5a" stroke-width="3"/>`;
-    case 2: return base + `<rect x="55" y="106" width="10" height="52" fill="#fff"/><path d="M26 150 Q60 160 94 150 L94 158 Q60 166 26 158Z" fill="#fff"/><rect x="28" y="128" width="64" height="8" fill="#4a3f3a"/><rect x="53" y="126" width="14" height="12" rx="2" fill="#e9bf5a"/>`;
+    case 1: return base + `<path d="M34 108 Q60 90 86 108 Q76 116 60 116 Q44 116 34 108Z" fill="${dk}"/><path d="M52 116 V132 M68 116 V132" stroke="${lt}" stroke-width="2.5" stroke-linecap="round"/><path d="M40 136 H80 L76 152 H44Z" fill="${dk}"/><rect x="26" y="148" width="68" height="9" rx="4.5" fill="${dk}"/>`;
+    case 2: return `<path d="${TORSO}" fill="#fff"/><path d="M28 116 H92 M27 128 H93 M27 140 H93" stroke="${sh(oc, .25)}" stroke-width="5"/><path d="M42 124 H78 V158 Q60 162 42 158Z" fill="${oc}"/><path d="M44 126 L38 106 M76 126 L82 106" stroke="${oc}" stroke-width="6" stroke-linecap="round"/><circle cx="46" cy="130" r="2.6" fill="#e9bf5a"/><circle cx="74" cy="130" r="2.6" fill="#e9bf5a"/><rect x="52" y="134" width="16" height="11" rx="2" fill="${dk}"/>`;
     case 3: return base + [[42, 120], [74, 118], [52, 138], [82, 142], [36, 146], [64, 130]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="${lt}" opacity=".9"/>`).join('') + `<path d="M46 106 L60 118 L74 106Z" fill="${lt}"/><path d="M60 118 V154" stroke="${dk}" stroke-width="2"/>`;
     case 4: { const sc = CLOTH[(L.oc + 3) % 8]; return base + `<circle cx="60" cy="128" r="3" fill="${dk}"/><circle cx="60" cy="142" r="3" fill="${dk}"/><rect x="34" y="102" width="52" height="13" rx="6.5" fill="${sc}"/><rect x="66" y="108" width="12" height="32" rx="5" fill="${sc}"/><path d="M66 124 h12 M66 132 h12" stroke="#fff" stroke-width="2.5"/>`; }
     case 5: return `<path d="M40 106 H80 Q88 106 88 116 V130 L104 162 Q60 170 16 162 L32 130 V116 Q32 106 40 106Z" fill="${oc}"/><path d="M16 162 Q60 170 104 162 L101 155 Q60 163 19 155Z" fill="#fff"/><rect x="32" y="128" width="56" height="6" fill="${dk}"/><path d="M52 110 L60 116 L68 110 L68 122 L60 116 L52 122Z" fill="${lt}"/>`;
@@ -72,8 +72,8 @@ function outfit(L, oc) {
 export function charInner(L) {
   const sk = SKIN[L.sk], hc = HAIRC[L.hc], oc = CLOTH[L.oc], hk = CLOTH[L.hk], skd = sh(sk, -.12);
   const { back, front } = hair(L, hc);
-  const pants = ['#4f5f7f', sh(oc, -.3), sh(oc, -.2), oc, '#4f5f7f', '#fff'][L.of];
-  const shoe = L.of === 1 ? '#7fa37a' : L.of === 2 ? '#4a3f3a' : CLOTH[(L.oc + 5) % 8] === '#ffffff' ? '#e89aa6' : CLOTH[(L.oc + 5) % 8];
+  const pants = ['#4f5f7f', '#4f5f7f', oc, oc, '#4f5f7f', '#fff'][L.of];
+  const shoe = CLOTH[(L.oc + 5) % 8] === '#ffffff' ? '#e89aa6' : CLOTH[(L.oc + 5) % 8];
   const sneaker = x => `<path d="M${x} 188 Q${x} 175 ${x + 13} 175 Q${x + 26} 175 ${x + 26} 188Z" fill="${shoe}"/><rect x="${x - 1}" y="185" width="28" height="7" rx="3.5" fill="#fff"/>`;
   const brow = sh(hc, -.35);
   const eyes = [

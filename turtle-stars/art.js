@@ -227,3 +227,19 @@ A.tea = (c, x, y, s) => { // table top centre at (x,y)
   c.fillStyle = '#ff9ad5'; A.rr(c, kx - s * .11, py - s * .18, s * .22, s * .06, s * .03); c.fill();
   c.fillStyle = '#e23b5a'; c.beginPath(); c.arc(kx, py - s * .21, s * .03, 0, 7); c.fill();
 };
+
+A.moon = (c, x, y, r) => {
+  const g = c.createRadialGradient(x, y, r * .8, x, y, r * 2.6);
+  g.addColorStop(0, 'rgba(255,250,210,.35)'); g.addColorStop(1, 'rgba(255,250,210,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 2.6, 0, 7); c.fill();
+  c.fillStyle = '#fff6c8'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+  c.fillStyle = 'rgba(230,215,160,.6)';
+  for (const [dx, dy, s] of [[-.3, -.2, .18], [.3, .25, .14], [.1, -.45, .1]]) { c.beginPath(); c.arc(x + dx * r, y + dy * r, s * r, 0, 7); c.fill(); }
+};
+A.twinkles = (c, W, H, n, t = 0) => {
+  for (let i = 0; i < n; i++) {
+    const x = (i * 97.3) % W, y = (i * 53.7) % (H * .6), a = .5 + .5 * Math.sin(t * 2 + i);
+    c.globalAlpha = .4 + a * .6; A.sparkle(c, x, y, 1.5 + (i % 3) * 1.2, '#fff');
+  }
+  c.globalAlpha = 1;
+};

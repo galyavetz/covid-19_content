@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>הצבים של אמרי</title>
+<meta name="claude:search" content="A gentle night-time jumping game for young children: cute upright turquoise turtles hop to catch smiling stars floating in a dark starry sky. There is no way to lose; every ten stars a baby turtle joins, and after thirty stars the turtles reach a pink palace for a tea party with a turtle queen. Hebrew, tap or keyboard controls, cartoon 2D style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--pink:#ff3fa4;--plum:#7a3a8a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1440;font-family:Fredoka,"Varela Round",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.ui{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center}
+.lay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;pointer-events:none}.lay button{pointer-events:auto}
+.hide{display:none!important}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.btn{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));font-size:clamp(24px,6vw,30px);font-weight:700;color:#fff;background:var(--pink);padding:14px 40px;min-height:60px;border-radius:40px;box-shadow:0 6px 0 #c41f7c;transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c41f7c}
+.pickbox{position:absolute;top:52%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.lbl{font-size:22px;font-weight:600;color:var(--plum);background:rgba(255,255,255,.93);padding:6px 18px;border-radius:20px}
+.pick{display:flex;gap:14px}
+.pick button{width:52px;height:52px;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.pick button[aria-pressed=true]{outline:4px solid var(--pink);outline-offset:3px;transform:scale(1.1)}
+.hud{position:absolute;top:max(12px,env(safe-area-inset-top));inset-inline:12px;display:flex;gap:10px;align-items:center;pointer-events:none}
+.cnt{background:#fff;border-radius:24px;padding:4px 14px;font-size:28px;font-weight:700;color:#e08a00;display:flex;gap:6px;align-items:center;transition:transform .15s}
+.cnt.bump{transform:scale(1.25)}
+.path{flex:1;max-width:520px;background:rgba(255,255,255,.93);border-radius:22px;padding:7px 14px;font-size:15px;color:var(--plum);font-weight:600}
+.bar{height:14px;background:#ffd6ea;border-radius:8px;margin-top:4px;overflow:hidden}
+.bar b{display:block;height:100%;width:0;background:var(--pink);border-radius:8px;transition:width .4s}
+.mute{pointer-events:auto;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.93);display:grid;place-items:center;flex:none}
+.msg{position:absolute;top:24%;font-size:clamp(40px,11vw,64px);font-weight:700;color:#fff;-webkit-text-stroke:2px var(--pink);paint-order:stroke fill;text-shadow:0 4px 0 var(--pink);pointer-events:none;opacity:0;white-space:nowrap}
+.msg.go{animation:pop 1.6s ease-out}
+@keyframes pop{0%{opacity:0;transform:scale(.3) rotate(-8deg)}15%{opacity:1;transform:scale(1.15) rotate(-4deg)}25%{transform:scale(1) rotate(-4deg)}80%{opacity:1}100%{opacity:0;transform:translateY(-30px) rotate(-4deg)}}
+.hint{position:absolute;bottom:18%;font-size:22px;font-weight:600;color:#fff;background:rgba(255,63,164,.85);padding:8px 20px;border-radius:24px;pointer-events:none;animation:bob 1.2s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-8px)}}
+.end{margin-top:max(30px,5vh);font-size:clamp(34px,9vw,54px);font-weight:700;color:var(--pink);-webkit-text-stroke:2px #fff;paint-order:stroke fill;text-align:center;line-height:1.1;pointer-events:none;animation:pop2 .8s ease-out}
+.end small{display:block;font-size:.6em;color:#ffe27a;-webkit-text-stroke:0;margin-top:6px}
+@keyframes pop2{from{opacity:0;transform:scale(.5)}}
+@media (prefers-reduced-motion:reduce){.hint,.end{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="משחק: הצבים קופצים לתפוס כוכבים"></canvas>
+<div class="ui">
+  <div id="start" class="lay hide">
+    <div class="pickbox">
+      <div class="lbl">בחרי את הצב שלך</div>
+      <div class="pick" id="pick"></div>
+    </div>
+    <button class="btn" id="go">יאללה, משחקים!</button>
+  </div>
+  <div id="play" class="lay hide">
+    <div class="hud">
+      <div class="cnt" id="cnt"><svg width="28" height="28" viewBox="-12 -12 24 24" aria-hidden="true"><polygon points="0,-11 3,-4 11,-3.5 5,2 7,10 0,6 -7,10 -5,2 -11,-3.5 -3,-4" fill="#ffd84a" stroke="#f0a020" stroke-width="2" stroke-linejoin="round"/></svg><span id="num">0</span></div>
+      <div class="path"><span id="left">עוד 30 כוכבים עד לארמון</span><div class="bar"><b id="fill"></b></div></div>
+      <button class="mute" id="mute" aria-label="צליל"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7a3a8a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#7a3a8a"/><path id="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path id="x" d="M16 9l6 6M22 9l-6 6" class="hide"/></svg></button>
+    </div>
+    <div class="hint" id="hint">נגעי במסך כדי לקפוץ!</div>
+  </div>
+  <div class="msg" id="msg"></div>
+  <div id="party" class="lay hide">
+    <div class="end">מסיבת תה עם המלכה!<small>אמרי, הגעת לארמון!</small></div>
+    <button class="btn" id="again" style="position:static;margin-top:14px">עוד פעם</button>
+  </div>
+</div>
+<script src="art.js"></script>
+<script>
+{
+const cv = document.getElementById('cv'), c = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+const GOAL = 30, FRIEND_EVERY = 10;
+const COLORS = ['#ff8fc8', '#a98bff', '#ffb24a', '#5fd17a'];
+const PRAISE = ['כל הכבוד!', 'וואו!', 'איזה יופי!', 'מדהים!', 'את אלופה!', 'יש!', 'כוכבת!', 'נהדר!'];
+const KINDS = ['gold', 'gold', 'pink', 'blue'];
+
+let W, H, S, G, dpr, flowers = [], clouds = [];
+let phase = 'start', score = 0, color = COLORS[0];
+let turtles = [], stars = [], parts = [], T = 0, lastCatch = 0, spawnT = 0, rainbowT = 14, praiseAt = 3;
+let party = null, muted = false, jumped = false;
+const keys = {};
+
+function resize() {
+  dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  S = Math.max(.6, Math.min(1.5, Math.min(H / 760, W / 400)));
+  G = H * .83;
+  flowers = [...Array(Math.ceil(W / 45))].map((_, i) => ({ x: 15 + i * 45 + (i * 37 % 17), y: G + 16 * S + (i * 13 % 30) * S, s: 5 + (i % 3), col: ['#ff8fc8', '#fff', '#ffd84a', '#b79bff'][i % 4] }));
+  if (!clouds.length) clouds = [...Array(4)].map((_, i) => ({ x: Math.random() * W, y: (.12 + i * .1) * H, s: 28 + i * 7, v: 6 + i * 3 }));
+  for (const t of turtles) { t.r = t.k * S; t.gy = t.gy0 * S + G; t.y = Math.min(t.y, t.gy); t.x = Math.min(t.x, W - t.r); }
+}
+
+// ---------- turtles ----------
+function mkTurtle(col, k, x, extra = {}) {
+  return Object.assign({ color: col, k, r: k * S, x, y: G, gy0: 0, gy: G, vy: 0, tx: x, dir: 1, jumps: 0, sq: 0, leg: 0, happy: 0, blink: 0, pend: [], arrive: 0 }, extra);
+}
+function others() { return COLORS.filter(x => x !== color); }
+function setupStart() {
+  turtles = [mkTurtle(color, 46, W / 2, { lead: 1, bow: '#ff3fa4' })];
+  const o = others();
+  turtles.push(mkTurtle(o[0], 30, W / 2 - 110 * S, { gy0: 6 }), mkTurtle(o[1], 30, W / 2 + 110 * S, { gy0: 6, dir: -1 }));
+  for (const t of turtles) t.gy = G + t.gy0 * S;
+}
+function friendsFor(n) {
+  const want = Math.min(2, Math.floor(n / FRIEND_EVERY));
+  while (turtles.length - 1 < want) {
+    const i = turtles.length - 1, side = i % 2 ? W + 40 : -40;
+    turtles.push(mkTurtle(others()[i], 30, side));
+  }
+}
+function jump(t) {
+  if (t.y >= t.gy - 1) t.jumps = 0;
+  if (t.jumps >= 2) return;
+  t.vy = -(t.jumps ? 820 : 1000) * S; t.jumps++; t.sq = -.35;
+  if (t.lead) { sfx.jump(t.jumps); }
+}
+function leadJump() {
+  const L = turtles[0]; jump(L);
+  turtles.slice(1).forEach((f, i) => f.pend.push(T + (i + 1) * .13));
+  if (!jumped) { jumped = true; $('hint').classList.add('hide'); }
+}
+function stepTurtle(t, i, dt) {
+  const L = turtles[0];
+  if (!t.lead && phase === 'play') t.tx = Math.max(t.r, Math.min(W - t.r, L.x - L.dir * (i * 64 * S)));
+  if (t.lead && phase === 'play') {
+    if (keys.ArrowLeft) t.tx = t.x - 80 * S;
+    if (keys.ArrowRight) t.tx = t.x + 80 * S;
+    t.tx = Math.max(t.r, Math.min(W - t.r, t.tx));
+  }
+  const dx = t.tx - t.x, sp = (t.lead ? 560 : 520) * S;
+  if (Math.abs(dx) > 3 * S) { t.x += Math.sign(dx) * Math.min(Math.abs(dx), sp * dt); t.dir = Math.sign(dx); t.leg += dt * 16; }
+  else if (phase !== 'start' || !t.lead) t.leg = 0;
+  t.vy += 2000 * S * dt; t.y += t.vy * dt;
+  const ceil = 95 * S + 2.9 * t.r; if (t.y < ceil) { t.y = ceil; t.vy = Math.max(t.vy, 0); }
+  if (t.y >= t.gy) { if (t.vy > 350 * S) t.sq = .7; t.y = t.gy; t.vy = 0; t.jumps = 0; }
+  t.sq += (0 - t.sq) * Math.min(1, dt * 9);
+  t.happy = Math.max(0, t.happy - dt);
+  t.blink = (Math.sin(T * 1.3 + i * 2.1) > .985) ? 1 : 0;
+  t.pend = t.pend.filter(p => p > T || (jump(t), false));
+}
+function drawTurtle(t) {
+  const h = t.gy - t.y;
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath();
+  c.ellipse(t.x, t.gy + 2 * S, t.r * .9 * Math.max(.5, 1 - h / (500 * S)), t.r * .18, 0, 0, 7); c.fill();
+  const air = t.y < t.gy - 1;
+  A.turtle(c, t.x, t.y, t.r, {
+    dir: t.dir, color: t.color, bow: t.bow, crown: t.crown, cape: t.cape, cup: t.cup,
+    leg: t.leg, sq: t.sq, blink: t.blink, happy: t.happy > 0 || air || phase !== 'play',
+    arm: t.armUp ?? (air ? (t.vy < 0 ? 1 : .6) : .15 + .1 * Math.sin(T * 3 + t.x))
+  });
+}
+
+// ---------- stars ----------
+function spawnFly() {
+  const left = Math.random() < .5, R = (20 + Math.random() * 6) * S;
+  const top = Math.max(110 * S, G - 470 * S), low = G - 150 * S;
+  stars.push({ mode: 'fly', x: left ? -40 : W + 40, vx: (left ? 1 : -1) * (60 + Math.random() * 60) * S, by: low - Math.random() * (low - top), amp: (12 + Math.random() * 28) * S, f: 1 + Math.random() * 1.5, ph: Math.random() * 6, R, kind: KINDS[Math.random() * 4 | 0], rot: 0, y: 0 });
+}
+function spawnHover(x, hy, kind = 'gold', life = 12) {
+  stars.push({ mode: 'hover', x, y: -30, hx: x, hy, life, ph: Math.random() * 6, R: 24 * S, kind, rot: 0 });
+}
+function spawnRainbow() {
+  const left = Math.random() < .5;
+  stars.push({ mode: 'fly', x: left ? -50 : W + 50, vx: (left ? 1 : -1) * 70 * S, by: G - 230 * S, amp: 30 * S, f: 1.2, ph: 0, R: 32 * S, kind: 'rainbow', rot: 0, y: 0 });
+}
+function stepStars(dt) {
+  for (const s of stars) {
+    s.rot = Math.sin(T * 2 + s.ph) * .25;
+    if (s.mode === 'fly') { s.x += s.vx * dt; s.y = s.by + Math.sin(T * s.f + s.ph) * s.amp; if (s.x < -90 || s.x > W + 90) s.dead = 1; }
+    else if (s.mode === 'hover') {
+      const k = Math.min(1, dt * 2); s.x += (s.hx - s.x) * k; s.y += (s.hy + Math.sin(T * 3 + s.ph) * 8 * S - s.y) * k;
+      if ((s.life -= dt) < 0) s.mode = 'away';
+    } else { s.y -= 160 * S * dt; if (s.y < -60) s.dead = 1; }
+    if (phase !== 'play') continue;
+    for (const t of turtles) {
+      const cx = t.x, cy = t.y - 1.4 * t.r, dx = cx - s.x, dy = cy - s.y, d = Math.hypot(dx, dy);
+      if (d < 1.5 * t.r + s.R) { catchStar(s, t); break; }
+      if (d < 3.2 * t.r && s.mode !== 'away') { const m = 300 * S * dt / d; s.x += dx * m; s.y += dy * m; if (s.by !== undefined) s.by += dy * m; }
+    }
+  }
+  stars = stars.filter(s => !s.dead);
+}
+function catchStar(s, t) {
+  s.dead = 1; lastCatch = T; t.happy = .8; score++;
+  for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28, v = (90 + Math.random() * 120) * S; parts.push({ type: 'sp', x: s.x, y: s.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .7, max: .7, s: (5 + Math.random() * 5) * S, col: i % 2 ? '#fff7b0' : '#ffd84a' }); }
+  parts.push({ type: 'tx', x: s.x, y: s.y - 20 * S, vx: 0, vy: -60 * S, life: 1, max: 1, txt: '+1' });
+  sfx.ding(score);
+  if (s.kind === 'rainbow') for (let i = 0; i < 4; i++) spawnHover(Math.max(40, Math.min(W - 40, turtles[0].x + (i - 1.5) * 90 * S)), G - (170 + (i % 2) * 60) * S, KINDS[i], 10);
+  const cn = $('cnt'); cn.classList.add('bump'); setTimeout(() => cn.classList.remove('bump'), 150);
+  updateHud();
+  if (score >= GOAL) { startParty(); return; }
+  if (score % FRIEND_EVERY === 0) { friendsFor(score); say('צב חדש הצטרף!'); sfx.fanfare(); confetti(40); }
+  else if (score >= praiseAt) { say(PRAISE[Math.random() * PRAISE.length | 0]); praiseAt = score + 3 + (Math.random() * 3 | 0); }
+}
+function updateHud() {
+  $('num').textContent = score;
+  const left = GOAL - score;
+  $('left').textContent = left > 0 ? (left === 1 ? 'עוד כוכב אחד עד לארמון!' : `עוד ${left} כוכבים עד לארמון`) : 'הגעת לארמון!';
+  $('fill').style.width = Math.min(100, score / GOAL * 100) + '%';
+}
+function say(txt) { const m = $('msg'); m.textContent = txt; m.classList.remove('go'); void m.offsetWidth; m.classList.add('go'); }
+function confetti(n) {
+  const cols = ['#ff3fa4', '#ffd84a', '#7fd6ff', '#a98bff', '#5fd17a'];
+  for (let i = 0; i < n; i++) parts.push({ type: 'cf', x: Math.random() * W, y: -20 - Math.random() * H * .3, vx: (Math.random() - .5) * 60 * S, vy: (80 + Math.random() * 120) * S, life: 5, max: 5, rot: Math.random() * 6, vr: (Math.random() - .5) * 8, col: cols[i % 5], s: (6 + Math.random() * 4) * S });
+}
+function stepParts(dt) {
+  for (const p of parts) {
+    p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.type === 'sp') { p.vx *= .93; p.vy *= .93; }
+    if (p.type === 'cf') { p.rot += p.vr * dt; p.x += Math.sin(T * 3 + p.rot) * 20 * S * dt; if (p.y > H + 20) p.life = 0; }
+  }
+  parts = parts.filter(p => p.life > 0);
+}
+function drawParts() {
+  for (const p of parts) {
+    const a = Math.min(1, p.life / p.max * 2); c.globalAlpha = a;
+    if (p.type === 'sp') A.sparkle(c, p.x, p.y, p.s, p.col);
+    else if (p.type === 'cf') { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.col; c.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); c.restore(); }
+    else { c.direction = 'ltr'; c.textAlign = 'center'; c.font = `700 ${28 * S}px Fredoka, sans-serif`; c.lineWidth = 5 * S; c.strokeStyle = '#e08a00'; c.fillStyle = '#fff'; c.strokeText(p.txt, p.x, p.y); c.fillText(p.txt, p.x, p.y); }
+  }
+  c.globalAlpha = 1;
+}
+
+// ---------- party ----------
+function startParty(instant) {
+  phase = 'party'; jumped = true;
+  friendsFor(GOAL);
+  const cx = W / 2;
+  party = { t: instant ? 9 : 0, cx };
+  say('הגעת לארמון!'); sfx.fanfare(); confetti(80);
+  for (const s of stars) s.mode = 'away';
+  const spots = [[-150, 10], [-105, 58], [15, 58]];
+  turtles.forEach((t, i) => { const [ox, oy] = spots[i] || [0, 30]; t.tx = cx + ox * S; t.gy0 = (G + oy * S - G) / S; t.gy = G + oy * S; t.cup = i === 0; });
+  turtles.push(mkTurtle('#b58cff', 44, cx, { queen: 1, crown: 1, cape: '#ff6fb5', cup: 1, gy0: -10 }));
+  const Q = turtles[turtles.length - 1]; Q.gy = G - 10 * S; Q.y = Q.gy; Q.tx = cx + 95 * S;
+  if (instant) for (const t of turtles) { t.x = t.tx; t.y = t.gy; }
+  setTimeout(() => show('party'), instant ? 0 : 2200);
+  show(null);
+}
+function drawParty(dt) {
+  party.t += dt;
+  const p = Math.min(1, party.t / 1.6), e = 1 - (1 - p) ** 3, cx = party.cx;
+  const castleY = G - 60 * S + (1 - e) * 500 * S;
+  // lanterns
+  if (p >= 1) {
+    c.strokeStyle = '#ffe9a8'; c.lineWidth = 2 * S; c.beginPath();
+    const ly = G - 330 * S;
+    c.moveTo(0, ly); c.quadraticCurveTo(cx, ly + 100 * S, W, ly); c.stroke();
+    const n = Math.ceil(W / (44 * S));
+    for (let i = 1; i < n; i++) {
+      const x = i * W / n, u = x / W, y = (1 - u) ** 2 * ly + 2 * (1 - u) * u * (ly + 100 * S) + u * u * ly + 8 * S;
+      const g = c.createRadialGradient(x, y, 2, x, y, 24 * S); g.addColorStop(0, `rgba(255,230,140,${.6 + .3 * Math.sin(T * 3 + i)})`); g.addColorStop(1, 'rgba(255,230,140,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(x, y, 24 * S, 0, 7); c.fill();
+      c.fillStyle = ['#ff8fc8', '#ffd84a', '#7fd6ff'][i % 3]; c.beginPath(); c.arc(x, y, 7 * S, 0, 7); c.fill();
+    }
+  }
+  A.castle(c, cx, castleY, 230 * S);
+  // queen and table appear after the palace rises
+  const q = turtles.find(t => t.queen);
+  q.hidden = party.t < 1.6;
+  if (party.t > 1.8) {
+    const k = Math.min(1, (party.t - 1.8) / .4);
+    c.save(); c.translate(cx - 45 * S, G - 20 * S); c.scale(k, k); A.tea(c, 0, 0, 170 * S); c.restore();
+  }
+  if (party.t > 3 && Math.random() < dt * .6) confetti(20);
+  // happy hops
+  turtles.forEach((t, i) => { if (party.t > 2.5 && t.y >= t.gy && Math.random() < dt * .5) { t.vy = -500 * S; t.sq = -.3; } t.armUp = t.cup ? .5 : 1; });
+}
+
+// ---------- sound ----------
+let ac = null;
+function audio() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } } ac?.resume?.(); }
+function tone(f, t0, d, type = 'sine', v = .14, f2) {
+  if (!ac || muted) return;
+  const t = ac.currentTime + t0, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .05);
+}
+const NOTES = [523, 587, 659, 784, 880, 1047, 1175, 1319];
+const sfx = {
+  jump: n => tone(260 + n * 90, 0, .18, 'sine', .08, 520 + n * 140),
+  ding: n => { const f = NOTES[n % 8]; tone(f, 0, .25, 'triangle', .14); tone(f * 1.5, .06, .3, 'sine', .08); },
+  fanfare: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * .12, .3, 'triangle', .13)),
+};
+
+// ---------- background ----------
+function drawWorld(dt) {
+  A.sky(c, W, H, '#0d1440', phase === 'party' ? '#4a2a72' : '#3b2a6e');
+  A.twinkles(c, W, H, Math.round(W * H / 5000), T);
+  A.moon(c, W > 600 ? W * .85 : W * .8, H * .2, 26 * S);
+  for (const k of clouds) { k.x += k.v * dt; if (k.x > W + 120) k.x = -120; A.cloud(c, k.x, k.y, k.s * S, '#454b8a', 'rgba(0,0,0,0)'); }
+  A.land(c, W, H, G, S, T, 1, phase === 'party' ? [] : flowers);
+}
+function drawTitle() {
+  const cy = Math.max(120 * S, H * .17), cs = Math.min(W * .34, 130 * S);
+  A.cloud(c, W / 2, cy, cs, '#fff', 'rgba(150,140,220,.6)');
+  [[-1.25, -.9, 16, 'gold'], [1.2, -1, 14, 'pink'], [-1.35, .45, 12, 'blue'], [1.4, .5, 17, 'gold'], [.8, -1.35, 10, 'blue'], [-.75, -1.4, 11, 'pink']]
+    .forEach(([x, y, r, k], i) => A.star(c, W / 2 + x * cs, cy + y * cs, r * S, Math.sin(T * 2 + i) * .3, k, T, r > 13));
+  const fs = Math.min(cs * .78, 96 * S);
+  c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `700 ${fs}px Fredoka, sans-serif`;
+  c.lineJoin = 'round'; c.lineWidth = fs * .08;
+  c.fillStyle = '#ffb3d9'; c.fillText('אמרי', W / 2, cy + fs * .06 + 5 * S);
+  c.strokeStyle = '#fff'; c.strokeText('אמרי', W / 2, cy); c.fillStyle = '#ff3fa4'; c.fillText('אמרי', W / 2, cy);
+  c.textBaseline = 'alphabetic';
+}
+
+// ---------- loop ----------
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
+  if (phase === 'play') {
+    if ((spawnT -= dt) < 0 && stars.length < 9) { spawnFly(); spawnT = 1 + Math.random() * .6; }
+    if ((rainbowT -= dt) < 0) { spawnRainbow(); rainbowT = 18 + Math.random() * 6; }
+    if (T - lastCatch > 4 && !stars.some(s => s.mode === 'hover')) {
+      const L = turtles[0]; spawnHover(Math.max(50 * S, Math.min(W - 50 * S, L.x + (Math.random() - .5) * 160 * S)), G - 200 * S);
+    }
+  } else if (phase === 'start') {
+    if ((spawnT -= dt) < 0 && stars.length < 5) { spawnFly(); spawnT = 1.5; }
+    turtles.forEach((t, i) => { if (t.y >= t.gy && Math.random() < dt * .25) { t.vy = -420 * S; t.sq = -.3; } });
+  }
+  turtles.forEach((t, i) => stepTurtle(t, i, dt));
+  stepStars(dt); stepParts(dt);
+  drawWorld(dt);
+  if (phase === 'party') drawParty(dt);
+  if (phase === 'start') drawTitle();
+  for (const s of stars) A.star(c, s.x, s.y, s.R, s.rot, s.kind, T);
+  turtles.filter(t => !t.hidden).sort((a, b) => a.gy - b.gy).forEach(drawTurtle);
+  drawParts();
+  requestAnimationFrame(frame);
+}
+
+// ---------- screens & input ----------
+function show(id) { for (const k of ['start', 'play', 'party']) $(k).classList.toggle('hide', k !== id); }
+function startPlay(n = 0) {
+  phase = 'play'; score = n; stars = []; party = null; lastCatch = T; praiseAt = n + 3; jumped = n > 0;
+  turtles = [mkTurtle(color, 40, W / 2, { lead: 1, bow: '#ff3fa4' })];
+  friendsFor(score);
+  turtles.slice(1).forEach((t, i) => t.x = W / 2 - (i + 1) * 64 * S);
+  $('hint').classList.toggle('hide', jumped);
+  updateHud(); show('play');
+}
+$('pick').innerHTML = COLORS.map((k, i) => `<button style="background:${k}" aria-label="צב בצבע ${['ורוד', 'סגול', 'כתום', 'ירוק'][i]}" aria-pressed="${k === color}" data-c="${k}"></button>`).join('');
+$('pick').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  audio(); color = b.dataset.c;
+  for (const x of $('pick').children) x.setAttribute('aria-pressed', x === b);
+  setupStart(); const L = turtles[0]; L.vy = -600 * S; L.sq = -.4; sfx.ding(4);
+});
+$('go').addEventListener('click', () => { audio(); startPlay(0); });
+$('again').addEventListener('click', () => { audio(); startPlay(0); });
+$('mute').addEventListener('click', e => { e.stopPropagation(); muted = !muted; $('wave').classList.toggle('hide', muted); $('x').classList.toggle('hide', !muted); });
+cv.addEventListener('pointerdown', e => {
+  if (phase !== 'play') return;
+  audio(); e.preventDefault();
+  const L = turtles[0]; L.tx = Math.max(L.r, Math.min(W - L.r, e.clientX)); leadJump();
+});
+addEventListener('keydown', e => {
+  if (phase !== 'play') return;
+  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', ' ', 'Space'].includes(e.key) || e.code === 'Space') e.preventDefault();
+  if (e.repeat) return;
+  keys[e.key] = 1; audio();
+  if (e.key === ' ' || e.key === 'ArrowUp') leadJump();
+});
+addEventListener('keyup', e => { keys[e.key] = 0; if (phase === 'play' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) turtles[0].tx = turtles[0].x; });
+addEventListener('resize', resize);
+
+// keep progress if the page is reloaded with a new version
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ phase, score, color }));
+function boot(d = {}) {
+  resize();
+  if (COLORS.includes(d.color)) color = d.color;
+  for (const x of $('pick').children) x.setAttribute('aria-pressed', x.dataset.c === color);
+  if (d.phase === 'play') startPlay(d.score | 0);
+  else if (d.phase === 'party') { startPlay(GOAL - 1); score = GOAL; updateHud(); startParty(true); }
+  else { setupStart(); show('start'); }
+  requestAnimationFrame(t => { last = t; frame(t); });
+}
+hot?.ready ? hot.ready(boot) : boot(hot?.data ?? {});
+}
+</script>
+</body>
+</html>

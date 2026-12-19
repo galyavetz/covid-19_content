@@ -65,72 +65,84 @@ const IC = {
 const ic = n => `<svg viewBox="0 0 24 24" class="ic" aria-hidden="true">${IC[n]}</svg>`;
 
 // ---------- ציור רקעים ----------
+const OL = '#5a3b2e';
 function wallPattern(r) {
-  const c = sh(r.wall, -.08);
+  const c = sh(r.wall, -.06), d = sh(r.wall, -.14);
   let s = '';
-  if (r.pat === 'stripes') for (let x = 0; x < W; x += 70) s += `<rect x="${x}" y="0" width="30" height="${FLOOR}" fill="${c}"/>`;
-  if (r.pat === 'dots') for (let y = 30; y < FLOOR; y += 50) for (let x = (y / 50 % 2) * 30 + 20; x < W; x += 60) s += `<circle cx="${x}" cy="${y}" r="6" fill="${c}"/>`;
-  if (r.pat === 'diamonds') for (let y = 30; y < FLOOR; y += 60) for (let x = (y / 60 % 2) * 40 + 20; x < W; x += 80) s += `<path d="M${x} ${y - 12} L${x + 10} ${y} L${x} ${y + 12} L${x - 10} ${y}Z" fill="${c}"/>`;
-  if (r.pat === 'planks') for (let x = 0; x < W; x += 60) s += `<rect x="${x}" y="0" width="3" height="${FLOOR}" fill="${sh(r.wall, -.2)}"/>`;
+  if (r.pat === 'stripes') for (let x = 0; x < W; x += 56) s += `<rect x="${x}" y="0" width="22" height="${FLOOR}" fill="${c}" class="nl"/>`;
+  if (r.pat === 'tile') for (let y = 0, j = 0; y < 250; y += 22, j++) for (let x = (j % 2) * -22; x < W; x += 44) s += `<rect x="${x}" y="${y}" width="44" height="22" fill="${r.wall}" stroke="${d}" stroke-width="1.5"/>`;
+  if (r.pat === 'dots') for (let y = 30; y < 250; y += 46) for (let x = (y / 46 % 2) * 28 + 20; x < W; x += 56) s += `<circle cx="${x}" cy="${y}" r="4" fill="${c}" class="nl"/>`;
+  if (r.pat === 'planks') for (let x = 0; x < W; x += 50) s += `<path d="M${x} 0 V${FLOOR}" stroke="${d}" stroke-width="2"/>`;
+  if (r.pat === 'brick') for (let y = 0, j = 0; y < 250; y += 26, j++) for (let x = (j % 2) * -30; x < W; x += 60) s += `<rect x="${x + 2}" y="${y + 2}" width="56" height="22" rx="3" fill="${c}" stroke="${d}" stroke-width="1.2"/>`;
+  // חיפוי עץ בחצי התחתון של הקיר
+  s += `<rect x="0" y="250" width="${W}" height="${FLOOR - 250}" fill="${r.panel || sh(r.wall, -.04)}" class="nl"/>`;
+  for (let x = 12; x < W; x += 40) s += `<path d="M${x} 262 V${FLOOR - 24}" stroke="${sh(r.panel || r.wall, -.15)}" stroke-width="2"/>`;
+  s += `<rect x="0" y="246" width="${W}" height="12" fill="${sh(r.panel || r.wall, .3)}" stroke="${OL}" stroke-width="2"/>`;
   return s;
 }
 function floorPattern(r) {
-  const c = sh(r.floor, -.12);
-  let s = '';
+  const a = r.floor, b = sh(a, -.1), c = sh(a, .08);
   if (r.fpat === 'tiles') {
-    for (let y = FLOOR; y < H; y += 40) for (let x = ((y - FLOOR) / 40 % 2) * 60; x < W; x += 120) s += `<rect x="${x}" y="${y}" width="60" height="40" fill="${c}"/>`;
-  } else {
-    for (let y = FLOOR + 34, j = 0; y < H; y += 34, j++) {
-      s += `<rect x="0" y="${y}" width="${W}" height="3" fill="${c}"/>`;
-      for (let x = (j % 2) * 90 + 40; x < W; x += 180) s += `<rect x="${x}" y="${y - 34}" width="3" height="34" fill="${c}"/>`;
-    }
+    let s = '';
+    for (let y = FLOOR, j = 0; y < H; y += 34, j++) for (let x = (j % 2) * -34; x < W; x += 68) s += `<rect x="${x}" y="${y}" width="68" height="34" fill="${(x / 68 + j) % 2 ? a : c}" stroke="${b}" stroke-width="1.5"/>`;
+    return s;
   }
-  return s;
+  // פרקט אדרה (הרינגבון)
+  return `<defs><pattern id="hb" width="64" height="32" patternUnits="userSpaceOnUse"><rect width="64" height="32" fill="${a}"/>
+<polygon points="0,0 32,16 32,32 0,16" fill="${b}" stroke="${sh(a, -.25)}" stroke-width="1"/><polygon points="32,16 64,0 64,16 32,32" fill="${c}" stroke="${sh(a, -.25)}" stroke-width="1"/></pattern></defs>
+<rect y="${FLOOR}" width="${W}" height="${H - FLOOR}" fill="url(#hb)" class="nl"/>`;
 }
 function windowSVG(x) {
-  const fl = [[30, 30], [80, 50], [140, 26], [56, 90], [160, 80], [110, 110], [24, 120]];
-  return `<g transform="translate(${x} 110)">
-<rect x="-14" y="-14" width="228" height="198" rx="12" fill="#fff"/>
-<rect x="0" y="0" width="200" height="170" fill="#203f6b"/>
-<circle cx="150" cy="40" r="18" fill="#fff6d6"/>
-<path d="M0 130 Q50 110 100 128 Q150 112 200 126 V170 H0Z" fill="#eef5fb"/>
-<path d="M20 128 L40 96 L60 128Z M130 126 L150 90 L170 126Z" fill="#1f6b4a"/>
-${fl.map(([a, b]) => `<circle cx="${a}" cy="${b}" r="3" fill="#fff"/>`).join('')}
-<rect x="96" y="0" width="8" height="170" fill="#fff"/><rect x="0" y="80" width="200" height="8" fill="#fff"/>
-<rect x="-24" y="170" width="248" height="16" rx="6" fill="#fff"/>
-<path d="M-20 -16 Q100 30 220 -16" stroke="#2a8a55" stroke-width="12" fill="none" stroke-linecap="round"/>
-<circle cx="100" cy="8" r="9" fill="#d62839"/></g>`;
+  return `<g transform="translate(${x} 70)">
+<path d="M-16 222 V80 Q-16 -16 110 -16 Q236 -16 236 80 V222Z" fill="#a07a5a"/>
+<defs><linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcd6e6"/><stop offset="1" stop-color="#f6e9da"/></linearGradient></defs>
+<path d="M0 210 V82 Q0 0 110 0 Q220 0 220 82 V210Z" fill="url(#wsky)" class="nl"/>
+<circle cx="160" cy="70" r="22" fill="#fff4cf" class="nl"/>
+<path d="M0 160 Q60 130 120 156 Q170 140 220 150 V210 H0Z" fill="#fbfdff"/>
+<path d="M24 158 L44 112 L64 158Z M150 152 L172 100 L194 152Z" fill="#6f9a6c"/><path d="M44 112 L52 130 Q44 134 36 130Z M172 100 L181 122 Q172 126 163 122Z" fill="#fff"/>
+${[[30, 40], [80, 70], [120, 30], [60, 110], [196, 60], [140, 120], [100, 96]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="3" fill="#fff" opacity=".95"/>`).join('')}
+<path d="M110 0 V210 M0 96 H220" stroke="#a07a5a" stroke-width="8"/>
+<rect x="-26" y="210" width="272" height="16" rx="5" fill="#c49a6c"/>
+<path d="M-22 -10 Q110 46 242 -10" stroke="#6f9a6c" stroke-width="10" fill="none" stroke-linecap="round"/>
+${[0, 1, 2, 3, 4, 5, 6].map(i => { const t = i / 6, px = -22 + t * 264, py = -10 + 4 * t * (1 - t) * 28; return `<ellipse cx="${px.toFixed(0)}" cy="${py.toFixed(0)}" rx="9" ry="6" fill="${i % 2 ? '#86ad7c' : '#4f7a5a'}"/>`; }).join('')}
+<circle cx="110" cy="18" r="8" fill="#c8553d"/></g>`;
 }
-function garland() {
-  let p = 'M0 10', b = '';
-  for (let x = 0; x <= W; x += 20) p += ` L${x} ${(16 + 12 * Math.sin(x / 125 * Math.PI)).toFixed(1)}`;
-  for (let x = 62, i = 0; x < W; x += 125, i++) b += `<circle cx="${x}" cy="${(16 + 12 * Math.sin(x / 125 * Math.PI) + 8).toFixed(1)}" r="9" fill="${['#d62839', '#ffd166'][i % 2]}"/>`;
-  return `<path d="${p}" stroke="#2a8a55" stroke-width="16" fill="none" stroke-linecap="round"/>${b}`;
+function ceiling() {
+  // קורת עץ, שרשרת נורות ועלים
+  let p = 'M0 26', b = '';
+  for (let x = 0; x <= W; x += 20) p += ` L${x} ${(26 + 26 * Math.abs(Math.sin(x / 250 * Math.PI))).toFixed(1)}`;
+  for (let x = 40, i = 0; x < W; x += 52, i++) { const y = 26 + 26 * Math.abs(Math.sin(x / 250 * Math.PI)); b += `<circle cx="${x}" cy="${(y + 12).toFixed(1)}" r="7" fill="#fff8de"/><circle cx="${x}" cy="${(y + 12).toFixed(1)}" r="12" fill="#fff1b8" opacity=".35" class="tw" style="animation-delay:${(i * .3) % 1.4}s"/>`; }
+  return `<rect width="${W}" height="22" fill="#a07a5a"/><path d="${p}" stroke="${OL}" stroke-width="2" fill="none"/>${b}`;
 }
 function skyScene(sky, w) {
   let st = '';
-  for (let i = 0; i < 40; i++) st += `<circle cx="${(i * 137) % w}" cy="${(i * 71) % 300 + 10}" r="${i % 3 ? 1.5 : 2.5}" fill="#fff" opacity=".8" class="${i % 4 ? '' : 'tw'}"/>`;
+  for (let i = 0; i < 40; i++) st += `<circle cx="${(i * 137) % w}" cy="${(i * 71) % 260 + 10}" r="${i % 3 ? 1.5 : 2.5}" fill="#fff" opacity=".8" class="${i % 4 ? '' : 'tw'}"/>`;
   return `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>
-<rect width="${w}" height="${H}" fill="url(#sky)"/>${st}<circle cx="${w - 140}" cy="90" r="40" fill="#fff6d6"/><circle cx="${w - 126}" cy="80" r="40" fill="${sky[0]}" opacity=".0"/>
-<path d="M0 380 Q${w * .2} 300 ${w * .4} 370 Q${w * .6} 310 ${w * .8} 360 Q${w * .9} 330 ${w} 350 V${H} H0Z" fill="#c9dcef"/>`;
+<rect width="${w}" height="${H}" fill="url(#sky)" class="nl"/>${st}<circle cx="${w - 140}" cy="90" r="40" fill="#fff4cf" class="nl"/>
+<path d="M0 380 Q${w * .2} 300 ${w * .4} 370 Q${w * .6} 310 ${w * .8} 360 Q${w * .9} 330 ${w} 350 V${H} H0Z" fill="#dfe9f0"/>`;
 }
 function pines(xs, y, s = 1) {
-  return xs.map(x => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-6" y="-10" width="12" height="20" fill="#5b3b25"/><path d="M0 -110 L40 -10 H-40Z" fill="#1f6b4a"/><path d="M0 -110 L22 -60 Q0 -52 -22 -60Z" fill="#fff"/></g>`).join('');
+  return xs.map(x => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-6" y="-10" width="12" height="20" fill="#8a5a44"/><path d="M0 -110 L40 -10 H-40Z" fill="#6f9a6c"/><path d="M0 -110 L22 -60 Q0 -52 -22 -60Z" fill="#fff"/></g>`).join('');
 }
 function roomBG(r) {
   if (r.out) {
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${skyScene(hood.sky, W)}
 ${pines([60, 300, 700, 950], 400, .9)}
-<rect y="${FLOOR - 10}" width="${W}" height="${H}" fill="#f2f7fb"/>
-<path d="M0 ${FLOOR - 10} Q250 ${FLOOR - 30} 500 ${FLOOR - 10} Q750 ${FLOOR + 10} 1000 ${FLOOR - 15} V${FLOOR + 10} H0Z" fill="#fff"/>
-<ellipse cx="500" cy="530" rx="380" ry="60" fill="#dde9f3"/></svg>`;
+<path d="M0 ${FLOOR - 10} Q250 ${FLOOR - 30} 500 ${FLOOR - 10} Q750 ${FLOOR + 10} 1000 ${FLOOR - 15} V${H} H0Z" fill="#fbfdff"/>
+<ellipse cx="500" cy="530" rx="380" ry="60" fill="#e6eef4"/>
+${pebbleRing()}</svg>`;
   }
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-<rect width="${W}" height="${FLOOR}" fill="${r.wall}"/>${wallPattern(r)}
-${r.win != null ? windowSVG(r.win) : ''}${garland()}
-<rect y="${FLOOR - 22}" width="${W}" height="22" fill="${sh(r.wall, -.3)}"/>
-<rect y="${FLOOR}" width="${W}" height="${H - FLOOR}" fill="${r.floor}"/>${floorPattern(r)}
-<rect y="${FLOOR}" width="${W}" height="10" fill="#000" opacity=".08"/></svg>`;
+<rect width="${W}" height="${FLOOR}" fill="${r.wall}" class="nl"/>${wallPattern(r)}
+${r.win != null ? windowSVG(r.win) : ''}${ceiling()}
+<rect y="${FLOOR - 18}" width="${W}" height="18" fill="#f4ead9"/>
+${floorPattern(r)}
+<rect y="${FLOOR}" width="${W}" height="8" fill="#5a3b2e" opacity=".12"/></svg>`;
+}
+function pebbleRing() {
+  let s = '';
+  for (let i = 0; i < 46; i++) { const a = i / 46 * Math.PI * 2; s += `<ellipse cx="${(500 + Math.cos(a) * 395).toFixed(0)}" cy="${(530 + Math.sin(a) * 64).toFixed(0)}" rx="${10 + i % 3 * 2}" ry="6" fill="${i % 3 ? '#e6dccd' : '#d5cbbb'}"/>`; }
+  return s;
 }
 
 // ---------- מפת השכונה ----------
@@ -140,26 +152,26 @@ function houseSVG(h, i, cx) {
   if (h.style === 'square') {
     return `<g class="house" data-i="${i}" tabindex="0" role="button" aria-label="${h.name}">
 <ellipse cx="${cx}" cy="${G}" rx="140" ry="22" fill="#dde9f3"/>
-<g transform="translate(${cx - 105 * 1.1} ${G - 310 * 1.1}) scale(1.1)">${ITEMS.tree.svg('#2f8f5b')}</g>
-<g transform="translate(${cx + 70} ${G - 120}) scale(.65)">${ITEMS.snowman.svg('#d62839')}</g>
-<g transform="translate(${cx - 140} ${G - 60}) scale(.6)">${ITEMS.gift.svg('#3a86ff')}</g>${lab}</g>`;
+<g transform="translate(${cx - 105 * 1.1} ${G - 310 * 1.1}) scale(1.1)">${ITEMS.tree.svg('#6f9a6c')}</g>
+<g transform="translate(${cx + 70} ${G - 120}) scale(.65)">${ITEMS.snowman.svg('#c8553d')}</g>
+<g transform="translate(${cx - 140} ${G - 60}) scale(.6)">${ITEMS.gift.svg('#6e9cc0')}</g>${lab}</g>`;
   }
   const w = { ginger: 230, tall: 190, workshop: 270 }[h.style], bh = { ginger: 170, tall: 250, workshop: 160 }[h.style];
   const x0 = cx - w / 2, y0 = G - bh, rh = h.style === 'workshop' ? 80 : 110;
   let win = '';
   const rows = h.style === 'tall' ? [y0 + 30, y0 + 120] : [y0 + 40];
   rows.forEach(y => [x0 + 24, x0 + w - 74].forEach(x => {
-    win += `<rect x="${x}" y="${y}" width="50" height="50" rx="6" fill="#ffd66b" stroke="#fff" stroke-width="6"/><path d="M${x + 25} ${y} V${y + 50} M${x} ${y + 25} H${x + 50}" stroke="#fff" stroke-width="4"/>`;
+    win += `<rect x="${x}" y="${y}" width="50" height="50" rx="6" fill="#f7d488" stroke="#fff" stroke-width="6"/><path d="M${x + 25} ${y} V${y + 50} M${x} ${y + 25} H${x + 50}" stroke="#fff" stroke-width="4"/>`;
   }));
   let lights = '';
   for (let t = 0, j = 0; t <= 1.001; t += .1, j++) {
     const lx = x0 - 20 + t * (w / 2 + 20), ly = y0 - t * rh, rx = cx + t * (w / 2 + 20) - t * (w / 2 + 20) + (w / 2 + 20) * (1 - t);
-    lights += `<circle cx="${lx.toFixed(1)}" cy="${(ly + 6).toFixed(1)}" r="5" fill="${['#ff4d6d', '#ffd166', '#06d6a0', '#4cc9f0'][j % 4]}" class="tw" style="animation-delay:${(j * .3) % 1.4}s"/>`;
-    lights += `<circle cx="${(cx + (w / 2 + 20) * (1 - t)).toFixed(1)}" cy="${(G - bh - rh * t + 6).toFixed(1)}" r="5" fill="${['#4cc9f0', '#06d6a0', '#ffd166', '#ff4d6d'][j % 4]}" class="tw" style="animation-delay:${(j * .23) % 1.4}s"/>`;
+    lights += `<circle cx="${lx.toFixed(1)}" cy="${(ly + 6).toFixed(1)}" r="5" fill="${['#f08a7e', '#f7d488', '#a8d5a2', '#9fcbe3'][j % 4]}" class="tw" style="animation-delay:${(j * .3) % 1.4}s"/>`;
+    lights += `<circle cx="${(cx + (w / 2 + 20) * (1 - t)).toFixed(1)}" cy="${(G - bh - rh * t + 6).toFixed(1)}" r="5" fill="${['#9fcbe3', '#a8d5a2', '#f7d488', '#f08a7e'][j % 4]}" class="tw" style="animation-delay:${(j * .23) % 1.4}s"/>`;
   }
   const icing = h.style === 'ginger' ? `<path d="M${x0} ${y0 + 12} ${Array.from({ length: 12 }, (_, j) => `Q${x0 + (j + .5) * w / 12} ${y0 + 28} ${x0 + (j + 1) * w / 12} ${y0 + 12}`).join(' ')}" stroke="#fff" stroke-width="6" fill="none"/>
-<rect x="${x0 - 14}" y="${G - 90}" width="12" height="90" fill="#fff"/><rect x="${x0 - 14}" y="${G - 90}" width="12" height="90" fill="none" stroke="#e63946" stroke-width="12" stroke-dasharray="10 10"/>` : '';
-  const sign = h.style === 'workshop' ? `<rect x="${cx - 60}" y="${y0 - 30}" width="120" height="34" rx="8" fill="#f4c430"/><g transform="translate(${cx - 15} ${y0 - 28}) scale(.33)">${ITEMS.gift.svg('#d62839')}</g>` : '';
+<g transform="translate(${x0 - 44} ${G - 125})">${ITEMS.candycane.svg('#c8553d')}</g>` : '';
+  const sign = h.style === 'workshop' ? `<rect x="${cx - 60}" y="${y0 - 30}" width="120" height="34" rx="8" fill="#e9bf5a"/><g transform="translate(${cx - 15} ${y0 - 28}) scale(.33)">${ITEMS.gift.svg('#c8553d')}</g>` : '';
   const doorW = h.style === 'workshop' ? 90 : 56;
   return `<g class="house" data-i="${i}" tabindex="0" role="button" aria-label="${h.name}">
 <rect x="${cx + w / 4}" y="${y0 - rh + 10}" width="30" height="${rh}" fill="${sh(h.body, -.3)}"/><rect x="${cx + w / 4 - 4}" y="${y0 - rh + 4}" width="38" height="14" rx="4" fill="#fff"/>
@@ -169,13 +181,13 @@ function houseSVG(h, i, cx) {
 <path d="M${x0 - 26} ${y0 + 6} L${cx} ${y0 - rh} L${x0 + w + 26} ${y0 + 6}" stroke="#fff" stroke-width="14" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
 ${icing}${win}${lights}${sign}
 <rect x="${cx - doorW / 2}" y="${G - 90}" width="${doorW}" height="90" rx="${doorW / 2}" ry="22" fill="${sh(h.body, -.45)}"/>
-<circle cx="${cx}" cy="${G - 64}" r="14" fill="none" stroke="#2a8a55" stroke-width="7"/><circle cx="${cx}" cy="${G - 52}" r="4" fill="#d62839"/>
+<circle cx="${cx}" cy="${G - 64}" r="14" fill="none" stroke="#6f9a6c" stroke-width="7"/><circle cx="${cx}" cy="${G - 52}" r="4" fill="#c8553d"/>
 <rect x="${cx - doorW / 2 - 10}" y="${G - 4}" width="${doorW + 20}" height="10" rx="4" fill="#fff"/>${lab}</g>`;
 }
 function drawMap() {
   const n = hood.houses.length, MW = n * 330 + 140;
   let s = skyScene(hood.sky, MW) + pines(Array.from({ length: n + 1 }, (_, i) => 70 + i * 330), 450, .8);
-  s += `<rect y="455" width="${MW}" height="${H}" fill="#f2f7fb"/><rect y="530" width="${MW}" height="70" fill="#dde9f3"/>`;
+  s += `<rect y="455" width="${MW}" height="${H}" fill="#f7f3ee" class="nl"/><rect y="530" width="${MW}" height="70" fill="#ece3d8" class="nl"/>`;
   hood.houses.forEach((h, i) => s += houseSVG(h, i, MW - 235 - i * 330));
   mapEl.innerHTML = `<svg id="mapsvg" viewBox="0 0 ${MW} ${H}" preserveAspectRatio="xMidYMax meet">${s}</svg>`;
   mapEl.dataset.mw = MW;
@@ -308,7 +320,7 @@ function openGift(it) {
   for (let i = 0; i < 18; i++) {
     const p = document.createElement('i');
     p.className = 'conf';
-    p.style.cssText = `left:${it.x}px;top:${it.y - d.h * n.s / 2}px;background:${['#d62839', '#ffd166', '#2a9d6f', '#3a86ff', '#fff'][i % 5]};--dx:${(Math.random() - .5) * 260}px;--dy:${-60 - Math.random() * 160}px;--r:${Math.random() * 720}deg`;
+    p.style.cssText = `left:${it.x}px;top:${it.y - d.h * n.s / 2}px;background:${['#c8553d', '#f7d488', '#7fa37a', '#6e9cc0', '#fff'][i % 5]};--dx:${(Math.random() - .5) * 260}px;--dy:${-60 - Math.random() * 160}px;--r:${Math.random() * 720}deg`;
     stage.appendChild(p); setTimeout(() => p.remove(), 1000);
   }
 }

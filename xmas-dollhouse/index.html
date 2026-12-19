@@ -8,7 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--red:#b3122e;--red2:#8e0d24;--pine:#1d5c3f;--pine2:#164a32;--gold:#ffcc4d;--snow:#fff;color-scheme:light}
+:root{--red:#b5523b;--red2:#7d3426;--pine:#7f9c78;--pine2:#617e5c;--gold:#f0c869;--snow:#fff;--ol:#5a3b2e;color-scheme:light}
+:where(.it,.ti,.o,.pv,#map,#bg) svg :is(rect,circle,ellipse,path,polygon):not([stroke]):not([opacity]):not(.nl){stroke:var(--ol);stroke-width:2.2;stroke-linejoin:round}
+.ti svg :is(rect,circle,ellipse,path,polygon):not([stroke]):not([opacity]){stroke-width:3.5}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--red);color:#fff;font:500 16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -30,16 +32,16 @@ button:focus-visible,.house:focus-visible{outline:3px solid var(--gold);outline-
 .chip.on{background:#fff;color:var(--red2);border-color:#fff}
 .chip.soon{border-style:dashed;opacity:.7;cursor:default;font-weight:500}
 
-#view{position:relative;overflow:hidden;background:#152a4f}
-#map{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;background:linear-gradient(#152a4f,#3b6a9a 60%,#f2f7fb 60%)}
+#view{position:relative;overflow:hidden;background:#efe4d4}
+#map{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;background:linear-gradient(#8fa8c4,#f1dccb 60%,#fbfdff 60%)}
 #map svg{height:100%;display:block}
 .house{cursor:pointer;transition:transform .2s;transform-box:fill-box;transform-origin:50% 100%}
 .house:hover{transform:translateY(-6px)}
-.lbl{font:800 22px Rubik,sans-serif;fill:#8e0d24}
+.lbl{font:800 22px Rubik,sans-serif;fill:#7d3426}
 .smoke{animation:smoke 3s ease-in infinite;transform-box:fill-box;transform-origin:center}
 @keyframes smoke{to{transform:translate(10px,-50px) scale(2);opacity:0}}
 #room{position:absolute;inset:0;touch-action:none}
-#stage{position:absolute;left:0;top:0;width:1000px;height:600px;transform-origin:0 0;overflow:hidden;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#stage{position:absolute;left:0;top:0;width:1000px;height:600px;transform-origin:0 0;overflow:hidden;border-radius:18px;outline:5px solid var(--ol);box-shadow:0 10px 30px rgba(90,59,46,.3)}
 #bg,#layer{position:absolute;inset:0}#bg svg{width:100%;height:100%;display:block}
 #snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #app[data-view=map] #room,#app[data-view=room] #map,#app[data-view=map] #tray{display:none}
@@ -70,7 +72,7 @@ button:focus-visible,.house:focus-visible{outline:3px solid var(--gold);outline-
 .cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}
 .cats .chip{height:36px}.cats .chip.on{color:var(--pine)}
 .list{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
-.ti{flex:none;width:88px;height:88px;border:0;border-radius:20px;background:#fff;padding:8px;box-shadow:0 4px 0 var(--pine2);touch-action:pan-x;display:grid;place-items:center}
+.ti{flex:none;width:88px;height:88px;border:0;border-radius:20px;background:#fbf6ee;padding:8px;box-shadow:0 4px 0 var(--pine2);touch-action:pan-x;display:grid;place-items:center}
 .ti svg{width:100%;height:100%;pointer-events:none}
 .ti:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pine2)}
 .ti.new{color:var(--pine);font-size:13px;font-weight:800;align-content:center;gap:2px;background:var(--gold)}.ti.new .ic{width:36px;height:36px}
